@@ -8,35 +8,27 @@ import { useSession, signOut } from 'next-auth/react';
 import { LogOut, Menu, PanelLeft, Search, X } from 'lucide-react';
 import { MotionConfig } from 'framer-motion';
 
-import logo from '@/assets/logo.svg';
+import logoDark from '@/assets/logo.svg';
+import logoLight from '@/assets/logo-light.png';
 import { AppProvider } from '@/context/AppContext';
 import { TasksProvider } from '@/context/TasksContext';
 import { ToastProvider } from '@/components/ui/Toast';
 import ThemeToggle from '@/components/ui/ThemeToggle';
+import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import CommandPalette from '@/components/layout/CommandPalette';
 import { getNavSections } from '@/components/layout/navigation';
 import { useDialog } from '@/hooks/useDialog';
 import { useStoredState } from '@/hooks/useStoredState';
 
-function Avatar({ user }) {
-    return (
-        <span className="flex size-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-accent/15 text-[13px] font-medium text-brand-accent">
-            {user.image
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={user.image} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
-                : (user.name || '?').charAt(0).toUpperCase()}
-        </span>
-    );
-}
-
 function Brand() {
     return (
         <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-md">
-            <span className="flex size-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#151617] ring-1 ring-card-border">
+            <span className="flex size-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#151617] ring-1 ring-card-border light:hidden">
                 {/* The artwork has wide margins and is drawn for a carbon backdrop */}
-                <Image src={logo} alt="" className="size-full scale-120 object-cover" />
+                <Image src={logoDark} alt="" className="size-full scale-120 object-cover" />
             </span>
+            <Image src={logoLight} alt="" loading="eager" className="hidden size-8 flex-shrink-0 light:block" />
             <span className="text-[15px] font-semibold tracking-tight text-sidebar-foreground">Caprice</span>
         </Link>
     );
@@ -162,7 +154,7 @@ export default function MainLayout({ children }) {
 
                                 {session?.user && (
                                     <div className={`flex flex-shrink-0 items-center gap-2.5 border-t border-card-border p-3 ${collapsed ? 'md:flex-col' : ''}`}>
-                                        <Avatar user={session.user} />
+                                        <Avatar name={session.user.name} image={session.user.image} />
                                         <div className={`min-w-0 flex-1 ${labelClass}`}>
                                             <p dir="auto" className="truncate text-left text-sm font-medium leading-tight">{session.user.name}</p>
                                             <p className="text-xs text-text-muted">{session.user.role || 'Member'}</p>

@@ -1,129 +1,101 @@
-// components/tasks/KanbanBoard.js
 'use client';
-
 import { useState } from 'react';
-import KanbanColumn from './KanbanColumn';
-import TaskModal from './TaskModal';
-import ColumnSettingsModal from './ColumnSettingsModal';
-import { useTasks } from '@/context/TasksContext';
-import { Loader2, Search, Filter, Plus, Settings } from 'lucide-react';
-
+import { useSearchParams } from 'next/navigation';
 import { DragDropContext } from '@hello-pangea/dnd';
+import { Plus, SlidersHorizontal } from 'lucide-react';
+import { TASK_PRIORITIES } from '@/constants/taskConstants';
+import { useTasks } from '@/context/TasksContext';
+import { useFilters } from '@/hooks/useFilters';
+import { getAssignees, getPriority } from '@/lib/tasks';
+import ColumnSettingsModal from '@/components/tasks/ColumnSettingsModal';
+import KanbanColumn from '@/components/tasks/KanbanColumn';
+import TaskModal from '@/components/tasks/TaskModal';
+import Button from '@/components/ui/Button';
+import Dropdown from '@/components/ui/Dropdown';
+import FilterBar from '@/components/ui/FilterBar';
+import PageHeader from '@/components/ui/PageHeader';
+import { useToast } from '@/components/ui/Toast';
+
+const NO_FILTERS = { query: '', assignee: 'all', priority: 'all' };
+const UNASSIGNED = 'none';
+
+// As on the list pages, the open task lives in the URL: ?new=<stage id> or ?id=…
+const setUrl = (params) => {
+    const search = new URLSearchParams(params).toString();
+    window.history.pushState(null, '', search ? `/tasks?${search}` : '/tasks');
+};
 
 export default function KanbanBoard() {
-    const { tasks, columns, loading, addTask, moveTask } = useTasks();
-    const [selectedTask, setSelectedTask] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-    const [searchQuery, setSearchQuery] = useState('');
+    const { tasks, columns, loading, moveTask } = useTasks();
+    const { filters, setFilter, clearFilters, hasFilters } = useFilters(NO_FILTERS);
+    const [isEditingStages, setIsEditingStages] = useState(false);
+    const params = useSearchParams();
+    const toast = useToast();
 
-    const filteredTasks = tasks.filter(t => 
-        t.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        t.description?.toLowerCase().includes(searchQuery.toLowerCase())
+    const newParam = params.get('new');
+    const selected = tasks.find(task => String(task.id) === params.get('id'));
+
+    const q = filters.query.trim().toLowerCase();
+    const visible = tasks.filter(task =>
+        (!q || `${task.title || ''} ${task.description || ''}`.toLowerCase().includes(q))
+        && (filters.assignee === 'all' || (task.assignee || UNASSIGNED) === filters.assignee)
+        && (filters.priority === 'all' || getPriority(task).id === filters.priority));
+
+    // Tasks whose stage was deleted would otherwise be on no column at all.
+    const stageIds = columns.map(column => column.id);
+    const stray = visible.filter(task => !stageIds.includes(task.status));
+
+    const onDragEnd = ({ destination, source, draggableId }) => {
+        // The order inside a stage is not stored, only the stage.
+        if (!destination || destination.droppableId === source.droppableId) return;
+        moveTask(draggableId, destination.droppableId).catch(err => toast.error(err.message));
+    };
+
+    if (loading && tasks.length === 0) return (
+        <div className="flex h-full flex-col gap-5" role="status" aria-label="Loading tasks">
+            <div className="skeleton h-13 w-48" />
+            <div className="flex min-h-0 flex-1 gap-4">{[1, 2, 3, 4].map(i => <div key={i} className="skeleton min-w-60 flex-1" />)}</div>
+        </div>
     );
 
-    const onDragEnd = (result) => {
-        const { destination, source, draggableId } = result;
-
-        if (!destination) return;
-        if (destination.droppableId === source.droppableId && destination.index === source.index) return;
-
-        // Optimistic update already handled by moveTask in context (which calls updateTask)
-        moveTask(draggableId, destination.droppableId);
-    };
-
-    const handleAddTask = (status) => {
-        const defaultStatus = columns[0]?.id || 'planning';
-        setSelectedTask({ status: status || defaultStatus });
-        setIsModalOpen(true);
-    };
-
-    const handleTaskClick = (task) => {
-        setSelectedTask(task);
-        setIsModalOpen(true);
-    };
-
-    if (loading && tasks.length === 0) {
-        return (
-            <div className="flex flex-col items-center justify-center h-[60vh]">
-                <Loader2 className="animate-spin text-brand-accent mb-4" size={40} />
-                <p className="text-text-subtle font-bold uppercase tracking-[0.2em] text-[10px]">Loading Board...</p>
-            </div>
-        );
-    }
-
     return (
-        <div className="flex flex-col h-full overflow-hidden">
-            {/* Board Header */}
-            <div className="mb-6 md:mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 px-4 md:px-0">
-                <div>
-                    <h1 className="text-3xl md:text-4xl font-black text-foreground tracking-tight mb-1">
-                        Task <span className="text-brand-accent italic">Board</span>
-                    </h1>
-                    <p className="text-text-muted font-medium text-xs md:text-sm">Manage your production workflow and photography sessions.</p>
-                </div>
+        <div className="flex h-full flex-col gap-4">
+            <PageHeader title="Tasks" description={`${tasks.length} on the board`}>
+                <Button onClick={() => setIsEditingStages(true)}><SlidersHorizontal size={15} /> Stages</Button>
+                <Button variant="primary" onClick={() => setUrl({ new: '1' })}><Plus size={16} /> New task</Button>
+            </PageHeader>
 
-                <div className="flex flex-wrap items-center gap-2 md:gap-3">
-                    <div className="relative group flex-1 md:flex-none">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-brand-accent transition-colors" size={16} />
-                        <input 
-                            type="text" 
-                            placeholder="Search tasks..." 
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="bg-accent-slate border border-card-border rounded-xl md:rounded-2xl py-2.5 md:py-3 pl-10 md:pl-12 pr-4 md:pr-6 text-xs md:text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-brand-accent/20 focus:border-brand-accent transition-all w-full md:w-64 shadow-sm"
-                        />
-                    </div>
-                    <button 
-                        onClick={() => setIsSettingsOpen(true)}
-                        className="p-2.5 md:p-3 bg-accent-slate border border-card-border rounded-xl md:rounded-2xl text-text-muted hover:text-brand-accent hover:border-brand-accent/50 transition-all shadow-sm active:scale-90"
-                    >
-                        <Settings size={18} />
-                    </button>
-                    <button 
-                        onClick={() => handleAddTask()}
-                        className="flex items-center justify-center gap-2 bg-primary text-primary-foreground px-4 md:px-6 py-2.5 md:py-3 rounded-xl md:rounded-2xl font-black text-[10px] md:text-xs uppercase tracking-widest shadow-lg hover:scale-[1.02] active:scale-95 transition-all flex-1 md:flex-none"
-                    >
-                        <Plus size={16} />
-                        <span className="hidden xs:inline">New Task</span>
-                        <span className="xs:hidden">Task</span>
-                    </button>
-                </div>
-            </div>
+            <FilterBar filters={filters} onChange={setFilter} onClear={clearFilters} hasFilters={hasFilters} placeholder="Search tasks">
+                <Dropdown className="min-w-0 flex-1 sm:w-44 sm:flex-none" ariaLabel="Assignee" value={filters.assignee} onChange={assignee => setFilter({ assignee })}
+                    options={[{ value: 'all', label: 'Everyone' }, { value: UNASSIGNED, label: 'Unassigned' }, ...getAssignees([], tasks)]} />
+                <Dropdown className="min-w-0 flex-1 sm:w-40 sm:flex-none" ariaLabel="Priority" value={filters.priority} onChange={priority => setFilter({ priority })}
+                    options={[{ value: 'all', label: 'Any priority' }, ...TASK_PRIORITIES.map(({ id, label }) => ({ value: id, label }))]} />
+            </FilterBar>
 
-            {/* Kanban Columns */}
             <DragDropContext onDragEnd={onDragEnd}>
-                <div className="flex-1 overflow-x-auto pb-6 md:pb-8 flex snap-x snap-mandatory scrollbar-hide md:scrollbar-default">
-                    <div className="flex gap-4 md:gap-6 px-4 md:px-0 min-w-max md:min-w-0 md:flex-1 h-full min-h-[500px]">
-                        {columns.map(column => (
-                            <div key={column.id} className="snap-center">
-                                <KanbanColumn 
-                                    column={column} 
-                                    tasks={filteredTasks.filter(t => t.status === column.id)}
-                                    onAddTask={handleAddTask}
-                                    onTaskClick={handleTaskClick}
-                                />
-                            </div>
-                        ))}
-                    </div>
+                <div className="custom-scrollbar -mx-4 flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:snap-none md:-mx-8 md:px-8">
+                    {stray.length > 0 && (
+                        <KanbanColumn column={{ id: 'no-stage', label: 'No stage' }} tasks={stray} onTaskClick={task => setUrl({ id: task.id })} />
+                    )}
+                    {columns.map(column => (
+                        <KanbanColumn
+                            key={column.id}
+                            column={column}
+                            tasks={visible.filter(task => task.status === column.id)}
+                            onAddTask={stage => setUrl({ new: stage })}
+                            onTaskClick={task => setUrl({ id: task.id })}
+                        />
+                    ))}
                 </div>
             </DragDropContext>
 
-            {isSettingsOpen && (
-                <ColumnSettingsModal 
-                    onClose={() => setIsSettingsOpen(false)} 
-                />
-            )}
-
-            {isModalOpen && (
-                <TaskModal 
-                    task={selectedTask} 
-                    onClose={() => {
-                        setIsModalOpen(false);
-                        setSelectedTask(null);
-                    }} 
-                />
-            )}
+            <ColumnSettingsModal isOpen={isEditingStages} onClose={() => setIsEditingStages(false)} />
+            <TaskModal
+                isOpen={!!(newParam || selected)}
+                task={selected}
+                initialStatus={stageIds.includes(newParam) ? newParam : stageIds[0]}
+                onClose={() => setUrl({})}
+            />
         </div>
     );
 }

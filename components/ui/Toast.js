@@ -25,7 +25,7 @@ export function ToastProvider({ children }) {
     return (
         <ToastContext.Provider value={api}>
             {children}
-            <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-[200] flex flex-col items-center gap-2">
+            <div aria-live="polite" className="pointer-events-none fixed inset-x-4 top-16 z-[200] sm:bottom-4 sm:top-auto flex flex-col items-center gap-2">
                 <AnimatePresence>
                     {toasts.map(({ id, tone, message }) => (
                         <motion.div

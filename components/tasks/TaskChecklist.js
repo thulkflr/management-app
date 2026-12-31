@@ -1,87 +1,44 @@
 'use client';
-
 import { useState } from 'react';
-import { Plus, Trash2, CheckCircle2, Circle, ListTodo } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
+import Button from '@/components/ui/Button';
 
-export default function TaskChecklist({ items = [], onChange }) {
-    const [newItem, setNewItem] = useState('');
+/** onChange takes an updater function, like a state setter. */
+export default function TaskChecklist({ items, onChange }) {
+    const [text, setText] = useState('');
+    const done = items.filter(item => item.checked).length;
 
-    const handleAdd = (e) => {
-        e.preventDefault();
-        if (!newItem.trim()) return;
-        const updated = [...items, { id: Date.now(), text: newItem.trim(), checked: false }];
-        onChange(updated);
-        setNewItem('');
-    };
-
-    const toggleItem = (id) => {
-        const updated = items.map(item => 
-            item.id === id ? { ...item, checked: !item.checked } : item
-        );
-        onChange(updated);
-    };
-
-    const deleteItem = (id) => {
-        const updated = items.filter(item => item.id !== id);
-        onChange(updated);
+    const add = () => {
+        if (!text.trim()) return;
+        onChange(list => [...list, { id: Date.now(), text: text.trim(), checked: false }]);
+        setText('');
     };
 
     return (
-        <div className="space-y-4">
-            <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-text-muted mb-2 ml-1 flex items-center gap-2">
-                <ListTodo size={12} /> Photography Gear Checklist
-            </label>
-
-            <div className="space-y-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
-                {items.length === 0 ? (
-                    <p className="text-xs text-text-subtle italic py-2 px-1">No gear added yet...</p>
-                ) : (
-                    items.map((item) => (
-                        <div 
-                            key={item.id} 
-                            className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
-                                item.checked ? 'bg-success/5 border-success/10' : 'bg-background border-card-border hover:border-brand-accent/30'
-                            }`}
-                        >
-                            <div 
-                                className="flex items-center gap-3 cursor-pointer flex-1"
-                                onClick={() => toggleItem(item.id)}
-                            >
-                                {item.checked ? (
-                                    <CheckCircle2 size={18} className="text-success" />
-                                ) : (
-                                    <Circle size={18} className="text-text-subtle" />
-                                )}
-                                <span className={`text-sm font-bold ${item.checked ? 'line-through text-text-muted' : 'text-foreground'}`}>
-                                    {item.text}
-                                </span>
-                            </div>
-                            <button 
-                                onClick={() => deleteItem(item.id)}
-                                className="p-1.5 text-text-muted hover:text-danger transition-colors"
-                            >
-                                <Trash2 size={14} />
-                            </button>
-                        </div>
-                    ))
-                )}
+        <section aria-label="Checklist">
+            <h3 className="mb-1.5 text-[13px] font-medium">
+                Checklist {items.length > 0 && <span className="tabular ml-1 font-normal text-text-muted">{done} of {items.length}</span>}
+            </h3>
+            {items.length > 0 && (
+                <ul className="mb-2 divide-y divide-card-border rounded-lg border border-card-border">
+                    {items.map(item => (
+                        <li key={item.id} className="flex items-center pr-1">
+                            <label className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 py-1.5 text-sm">
+                                <input type="checkbox" checked={Boolean(item.checked)} className="size-4 flex-shrink-0 accent-primary"
+                                    onChange={() => onChange(list => list.map(i => (i.id === item.id ? { ...i, checked: !i.checked } : i)))} />
+                                <span dir="auto" className={`min-w-0 flex-1 break-words text-left ${item.checked ? 'text-text-muted line-through' : ''}`}>{item.text}</span>
+                            </label>
+                            <Button variant="ghost" size="icon" className="size-9! text-text-subtle!" aria-label={`Remove ${item.text}`} onClick={() => onChange(list => list.filter(i => i.id !== item.id))}><X size={15} /></Button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <div className="flex gap-2">
+                <input type="text" dir="auto" aria-label="New checklist item" placeholder="Add gear or a step" className="field-input" value={text}
+                    onChange={e => setText(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+                <Button className="h-10!" onClick={add} disabled={!text.trim()}><Plus size={16} /> Add</Button>
             </div>
-
-            <form onSubmit={handleAdd} className="flex gap-2">
-                <input 
-                    type="text" 
-                    value={newItem}
-                    onChange={(e) => setNewItem(e.target.value)}
-                    placeholder="Add gear (e.g. Sony A7IV, 24-70mm...)"
-                    className="flex-1 bg-accent-slate/50 border border-card-border rounded-xl px-4 py-2.5 text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-brand-accent/20 focus:border-brand-accent transition-all"
-                />
-                <button 
-                    type="submit"
-                    className="p-2.5 bg-primary text-primary-foreground rounded-xl hover:scale-[1.05] active:scale-95 transition-all shadow-lg"
-                >
-                    <Plus size={18} />
-                </button>
-            </form>
-        </div>
+        </section>
     );
 }

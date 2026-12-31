@@ -4,7 +4,7 @@ import { BarChart3, Table2 } from 'lucide-react';
 import Card from '@/components/ui/Card';
 import EmptyState from '@/components/ui/EmptyState';
 import SegmentedControl from '@/components/ui/SegmentedControl';
-import { formatMoney, parseAmount, toDate } from '@/lib/format';
+import { CURRENCY, formatMoney, parseAmount, toDate } from '@/lib/format';
 
 const MONTHS_SHOWN = 6;
 const PLOT_HEIGHT = 208;
@@ -48,7 +48,7 @@ function axisTicks(max) {
 }
 
 const axisLabel = (value, max) =>
-    max >= 10000 ? `$${Number((value / 1000).toFixed(1))}K` : `$${value.toLocaleString('en-US')}`;
+    max >= 10000 ? `${Number((value / 1000).toFixed(1))}K` : value.toLocaleString('en-US');
 
 function Plot({ months }) {
     const [activeKey, setActiveKey] = useState(null);
@@ -96,7 +96,7 @@ function Plot({ months }) {
                                         />
                                     ))}
                                     {active && (
-                                        <div className={`pointer-events-none absolute top-1 z-10 w-42 rounded-lg border border-card-border bg-card-bg p-2.5 text-[13px] shadow-pop ${tooltipSide}`}>
+                                        <div className={`pointer-events-none absolute top-1 z-10 w-46 rounded-lg border border-card-border bg-card-bg p-2.5 text-[13px] shadow-pop ${tooltipSide}`}>
                                             <p className="mb-1.5 text-text-muted">{month.fullLabel}</p>
                                             {SERIES.map(series => (
                                                 <p key={series.key} className="flex items-center gap-2 py-0.5">
@@ -157,7 +157,7 @@ export default function CashflowChart({ transactions, className }) {
     return (
         <Card
             title="Revenue and expenses"
-            description={`Last ${MONTHS_SHOWN} months`}
+            description={`Last ${MONTHS_SHOWN} months, in ${CURRENCY}`}
             className={className}
             action={!isEmpty && (
                 <SegmentedControl

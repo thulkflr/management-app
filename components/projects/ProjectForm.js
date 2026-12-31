@@ -1,19 +1,12 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useFormState } from '@/hooks/useFormState';
 import Dropdown from '@/components/ui/Dropdown';
 import { Field } from '@/components/ui/Field';
 import { PROJECT_CATEGORIES, PROJECT_STATUSES, getProjectStatus } from '@/constants/projectConstants';
 
 /** Submitted by a button with form={id} in the panel footer. */
 export default function ProjectForm({ id, initial, onSubmit, onDirtyChange }) {
-    const [form, setForm] = useState(initial);
-
-    useEffect(() => { onDirtyChange(false); }, [onDirtyChange]);
-
-    const set = (key) => (value) => {
-        setForm(prev => ({ ...prev, [key]: value }));
-        onDirtyChange(true);
-    };
+    const [form, set] = useFormState(initial, onDirtyChange);
 
     return (
         <form id={id} onSubmit={event => { event.preventDefault(); onSubmit(form); }} className="space-y-4">

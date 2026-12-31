@@ -33,6 +33,9 @@ export default function CommandPalette({ onClose, isAdmin }) {
                 label: 'Actions',
                 items: [
                     { key: 'new-project', label: 'New project', icon: Plus, run: go('/projects?new=1') },
+                    { key: 'new-task', label: 'New task', icon: Plus, run: go('/tasks?new=1') },
+                    { key: 'new-idea', label: 'New idea', icon: Plus, run: go('/ideas?new=1') },
+                    ...(isAdmin ? [{ key: 'new-transaction', label: 'New transaction', icon: Plus, run: go('/wallet?new=1') }] : []),
                     { key: 'theme', label: theme === 'dark' ? 'Use light theme' : 'Use dark theme', icon: theme === 'dark' ? Sun : Moon, run: toggleTheme },
                 ],
             },
@@ -43,8 +46,8 @@ export default function CommandPalette({ onClose, isAdmin }) {
             },
             records('Projects', data.projects, FolderKanban, p => ({ key: `p-${p.id}`, label: p.title, hint: p.category, run: go(`/projects?id=${encodeURIComponent(p.id)}`) })),
             records('Tasks', tasks, LayoutList, t => ({ key: `t-${t.id}`, label: t.title, hint: t.assignee, run: go(`/tasks/${encodeURIComponent(t.id)}`) })),
-            records('Ideas', data.ideas, Lightbulb, i => ({ key: `i-${i.id}`, label: i.title, hint: i.category, run: go('/ideas') })),
-            records('Members', data.members, User, m => ({ key: `m-${m.id}`, label: m.name, hint: m.role, run: go('/members') })),
+            records('Ideas', data.ideas, Lightbulb, i => ({ key: `i-${i.id}`, label: i.title, hint: i.category, run: go(`/ideas?id=${encodeURIComponent(i.id)}`) })),
+            records('Members', data.members, User, m => ({ key: `m-${m.id}`, label: m.name, hint: m.role, run: go(`/members?id=${encodeURIComponent(m.id)}`) })),
         ]
             .map(group => {
                 const matches = q ? group.items.filter(item => String(item.label || '').toLowerCase().includes(q)) : group.items;

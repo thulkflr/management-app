@@ -3,25 +3,21 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
-import { ArrowDownRight, ArrowUpRight, CalendarDays, FolderKanban, Landmark, Lightbulb, ListChecks, Plus, Users } from 'lucide-react';
+import { CalendarDays, FolderKanban, Lightbulb, ListChecks, Plus, Users } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { calculateProfits } from '@/services/profitCalculator';
+import { formatShare, getPartnerShares } from '@/services/profitCalculator';
 import { getProjectStatus } from '@/constants/projectConstants';
-import { formatMoney, formatShortDate, formatTime, parseAmount, toDate } from '@/lib/format';
+import { getTransactionType } from '@/constants/transactionConstants';
+import { byDateDesc, formatMoney, formatShortDate, formatTime, parseAmount, toDate } from '@/lib/format';
+import { isPacked } from '@/lib/checklist';
 import CashflowChart from '@/components/dashboard/CashflowChart';
 import Badge from '@/components/ui/Badge';
 import Card from '@/components/ui/Card';
 import EmptyState from '@/components/ui/EmptyState';
+import Meter from '@/components/ui/Meter';
 import PageHeader from '@/components/ui/PageHeader';
+import SummaryStrip, { Stat } from '@/components/ui/SummaryStrip';
 import { buttonClass } from '@/components/ui/Button';
-
-const isPacked = (item) => {
-    const value = item?.isPacked ?? item?.completed ?? item?.packed ?? item?.status;
-    if (typeof value === 'boolean') return value;
-    return ['true', 'yes', '1', 'packed', 'done', 'completed'].includes(String(value ?? '').trim().toLowerCase());
-};
-
-const byDateDesc = (a, b) => (toDate(b.date)?.getTime() ?? 0) - (toDate(a.date)?.getTime() ?? 0);
 
 function greeting() {
     const hour = new Date().getHours();
@@ -35,38 +31,6 @@ function CardLink({ href, children }) {
         <Link href={href} className="flex-shrink-0 rounded text-[13px] text-text-muted underline-offset-4 hover:text-foreground hover:underline">
             {children}
         </Link>
-    );
-}
-
-// ── Headline numbers ─────────────────────────────────────────────────────────
-function Stat({ label, value, note }) {
-    return (
-        <div className="bg-card-bg px-5 py-4">
-            <dt className="text-[13px] text-text-muted">{label}</dt>
-            <dd className="tabular mt-1 text-xl font-semibold tracking-tight text-foreground">{value}</dd>
-            {note && <dd className="mt-0.5 text-[13px] text-text-subtle">{note}</dd>}
-        </div>
-    );
-}
-
-function FinancialSummary({ totalIncome, totalExpenses, totalCapital, netProfit, remainingMoney }) {
-    return (
-        // The 1px gaps over a border-coloured background draw the dividers.
-        <dl className="grid gap-px overflow-hidden rounded-xl border border-card-border bg-card-border lg:grid-cols-[1.1fr_2fr]">
-            <div className="flex flex-col justify-center bg-card-bg px-5 py-5">
-                <dt className="text-sm text-text-muted">Net profit</dt>
-                <dd className={`tabular mt-1 text-4xl font-semibold tracking-tight ${netProfit < 0 ? 'text-danger' : 'text-foreground'}`}>
-                    {formatMoney(netProfit)}
-                </dd>
-                <dd className="mt-1.5 text-[13px] text-text-muted">All-time revenue less expenses</dd>
-            </div>
-            <div className="grid grid-cols-2 gap-px">
-                <Stat label="Revenue" value={formatMoney(totalIncome)} />
-                <Stat label="Expenses" value={formatMoney(totalExpenses)} />
-                <Stat label="Cash on hand" value={formatMoney(remainingMoney)} />
-                <Stat label="Partner capital" value={formatMoney(totalCapital)} />
-            </div>
-        </dl>
     );
 }
 
@@ -129,12 +93,6 @@ function UpcomingShoots({ projects }) {
     );
 }
 
-const TX_STYLES = {
-    income:  { icon: ArrowUpRight,   className: 'text-success', sign: '+' },
-    expense: { icon: ArrowDownRight, className: 'text-danger',  sign: '-' },
-    capital: { icon: Landmark,       className: 'text-info',    sign: '+' },
-};
-
 function RecentTransactions({ transactions }) {
     const recent = useMemo(() => transactions.filter(t => t?.date).sort(byDateDesc).slice(0, 5), [transactions]);
 
@@ -143,13 +101,13 @@ function RecentTransactions({ transactions }) {
             {recent.length === 0 ? <EmptyState title="No transactions yet" /> : (
                 <ul className="-my-2 divide-y divide-card-border">
                     {recent.map(tx => {
-                        const { icon: Icon, className, sign } = TX_STYLES[tx.type] || TX_STYLES.income;
+                        const { icon: Icon, iconClass, sign } = getTransactionType(tx.type);
                         return (
                             <li key={tx.id} className="flex items-center gap-3 py-2.5">
-                                <Icon size={17} className={`flex-shrink-0 ${className}`} aria-hidden />
+                                <Icon size={17} className={`flex-shrink-0 ${iconClass}`} aria-hidden />
                                 <span dir="auto" className="min-w-0 flex-1 truncate text-left text-sm">{tx.category || tx.description || 'Transaction'}</span>
                                 <span className="flex-shrink-0 text-[13px] text-text-muted">{formatShortDate(tx.date)}</span>
-                                <span className="tabular w-24 flex-shrink-0 text-right text-sm font-medium">{sign}{formatMoney(parseAmount(tx.amount))}</span>
+                                <span className="tabular min-w-28 flex-shrink-0 text-right text-sm font-medium">{sign}{formatMoney(parseAmount(tx.amount))}</span>
                             </li>
                         );
                     })}
@@ -160,10 +118,7 @@ function RecentTransactions({ transactions }) {
 }
 
 function PartnerShares({ members, netProfit }) {
-    const shares = useMemo(() => {
-        const byPartner = Object.fromEntries(calculateProfits(members, netProfit).map(d => [d.partnerId, d]));
-        return members.map(member => ({ member, ...(byPartner[member.id] || { percentage: 0, profit: 0 }) }));
-    }, [members, netProfit]);
+    const shares = useMemo(() => getPartnerShares(members, netProfit), [members, netProfit]);
 
     return (
         <Card title="Partner shares" description="Net profit split by invested capital" action={<CardLink href="/members">Members</CardLink>}>
@@ -173,12 +128,10 @@ function PartnerShares({ members, netProfit }) {
                         <li key={member.id}>
                             <div className="flex items-baseline gap-3 text-sm">
                                 <span dir="auto" className="min-w-0 flex-1 truncate text-left">{member.name}</span>
-                                <span className="tabular text-[13px] text-text-muted">{Number((percentage * 100).toFixed(1))}%</span>
-                                <span className={`tabular w-24 text-right font-medium ${profit < 0 ? 'text-danger' : ''}`}>{formatMoney(profit)}</span>
+                                <span className="tabular text-[13px] text-text-muted">{formatShare(percentage)}</span>
+                                <span className={`tabular min-w-28 text-right font-medium ${profit < 0 ? 'text-danger' : ''}`}>{formatMoney(profit)}</span>
                             </div>
-                            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-foreground/8">
-                                <div className="h-full rounded-full bg-chart-1" style={{ width: `${Math.min(percentage * 100, 100)}%` }} />
-                            </div>
+                            <Meter value={percentage} className="mt-1.5" />
                         </li>
                     ))}
                 </ul>
@@ -220,9 +173,7 @@ function GearProgress({ checklist }) {
             {checklist.length === 0 ? <EmptyState icon={ListChecks} title="No gear listed yet" /> : (
                 <>
                     <p className="text-sm"><span className="tabular text-xl font-semibold tracking-tight">{packed}</span> <span className="text-text-muted">of {checklist.length} packed</span></p>
-                    <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-foreground/8">
-                        <div className="h-full rounded-full bg-success" style={{ width: `${(packed / checklist.length) * 100}%` }} />
-                    </div>
+                    <Meter value={packed / checklist.length} color="bg-success" className="mt-2.5" />
                     {missing.length > 0 ? (
                         <>
                             <p className="mt-4 text-[13px] text-text-muted">Still to pack</p>
@@ -255,9 +206,7 @@ function IdeasByCategory({ ideas }) {
                     {counts.map(([category, count]) => (
                         <li key={category} className="flex items-center gap-3">
                             <span dir="auto" className="w-2/5 truncate text-left">{category}</span>
-                            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/8">
-                                <span className="block h-full rounded-full bg-chart-2" style={{ width: `${(count / counts[0][1]) * 100}%` }} />
-                            </span>
+                            <Meter value={count / counts[0][1]} color="bg-chart-2" className="flex-1" />
                             <span className="tabular w-6 text-right text-text-muted">{count}</span>
                         </li>
                     ))}
@@ -303,7 +252,15 @@ export default function Dashboard() {
 
                 {isAdmin ? (
                     <>
-                        <FinancialSummary {...{ totalIncome, totalExpenses, totalCapital, netProfit, remainingMoney }} />
+                        <SummaryStrip
+                            headline={{ label: 'Net profit', amount: netProfit, note: 'All-time revenue less expenses' }}
+                            stats={[
+                                { label: 'Revenue', value: formatMoney(totalIncome) },
+                                { label: 'Expenses', value: formatMoney(totalExpenses) },
+                                { label: 'Cash on hand', value: formatMoney(remainingMoney) },
+                                { label: 'Partner capital', value: formatMoney(totalCapital) },
+                            ]}
+                        />
                         <div className="grid gap-5 lg:grid-cols-3">
                             <CashflowChart transactions={transactions} className="lg:col-span-2" />
                             <UpcomingShoots projects={projects} />

@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { withTotalInvestedAmounts } from '@/services/profitCalculator';
+import { toNumber } from '@/lib/format';
 
 const AppContext = createContext();
 
@@ -116,8 +117,10 @@ export function AppProvider({ children }) {
         if (reload) await loadData();
     };
 
-    const updateRecord = async (type, id, payload, options = {}) => {
+    const updateRecord = async (type, id, changes, options = {}) => {
         const { reload = true, optimistic = false } = options;
+        // The sheet column may be called numberId (see loadData), so keep both in step.
+        const payload = 'memberId' in changes ? { ...changes, numberId: changes.memberId } : changes;
         const key = getKeyForType(type);
 
         if (optimistic && key) {
@@ -173,9 +176,10 @@ export function AppProvider({ children }) {
     };
 
     // Financial Computations
-    const totalIncome = data.transactions.filter(t => t.type === 'income').reduce((acc, curr) => acc + Number(curr.amount), 0);
-    const totalExpenses = data.transactions.filter(t => t.type === 'expense').reduce((acc, curr) => acc + Number(curr.amount), 0);
-    const totalCapital = data.transactions.filter(t => t.type === 'capital').reduce((acc, curr) => acc + Number(curr.amount), 0);
+    const totalOf = (type) => data.transactions.filter(t => t.type === type).reduce((sum, t) => sum + toNumber(t.amount), 0);
+    const totalIncome = totalOf('income');
+    const totalExpenses = totalOf('expense');
+    const totalCapital = totalOf('capital');
     const netProfit = totalIncome - totalExpenses;
     const remainingMoney = totalCapital + netProfit;
 

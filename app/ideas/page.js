@@ -1,347 +1,137 @@
 // app/ideas/page.js
 'use client';
-import { useState, useMemo } from 'react';
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { FolderPlus, Lightbulb, Plus, Search, Star } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Lightbulb, Plus, X, Star, Tag, User } from 'lucide-react';
-import ActionButtons from '@/components/ActionButtons';
-import AppModal from '@/components/AppModal';
-import ConfirmDialog from '@/components/ConfirmDialog';
-import Loader from '@/components/Loader';
+import { useFilters } from '@/hooks/useFilters';
+import { useRecordPanel } from '@/hooks/useRecordPanel';
+import RecordPanel, { DetailList } from '@/components/RecordPanel';
+import IdeaForm from '@/components/ideas/IdeaForm';
+import Button, { buttonClass } from '@/components/ui/Button';
 import Dropdown from '@/components/ui/Dropdown';
+import EmptyState from '@/components/ui/EmptyState';
+import FilterBar from '@/components/ui/FilterBar';
+import Page, { PageLoading } from '@/components/ui/Page';
+import PageHeader from '@/components/ui/PageHeader';
+import Pagination from '@/components/ui/Pagination';
 
-const INITIAL_FORM_DATA = {
-    title: '',
-    description: '',
-    category: 'Portrait',
-    tags: '',
-    rating: 5,
-    createdBy: ''
-};
+const PAGE_SIZE = 24;
+const NO_FILTERS = { query: '', category: 'all' };
 
-const CATEGORIES = ['Portrait', 'Landscape', 'Street', 'Commercial', 'Abstract', 'Nature', 'Cinematic'];
+const tagsOf = (idea) => String(idea.tags || '').split(',').map(tag => tag.trim()).filter(Boolean);
 
-const StarRating = ({ value, onChange }) => (
-    <div className="flex items-center gap-1.5 bg-background p-3 rounded-2xl border border-card-border">
-        {[1, 2, 3, 4, 5].map(num => (
-            <button key={num} type="button" onClick={() => onChange(num)}
-                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${value >= num ? 'bg-brand-accent/20 text-brand-accent scale-110' : 'text-text-subtle hover:text-brand-accent'}`}>
-                <Star size={18} fill={value >= num ? 'currentColor' : 'none'} />
-            </button>
-        ))}
-    </div>
-);
-
-const IdeaFormFields = ({ formData, setFormData }) => (
-    <>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Title</label>
-                <input required type="text" placeholder="e.g. Neon Night Portraits"
-                    value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
-                    className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none transition text-sm font-bold" />
-            </div>
-            <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Contributed By</label>
-                <input type="text" placeholder="Your name"
-                    value={formData.createdBy} onChange={e => setFormData(p => ({ ...p, createdBy: e.target.value }))}
-                    className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none transition text-sm font-bold" />
-            </div>
-        </div>
-        <div className="space-y-1.5">
-            <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Concept</label>
-            <textarea placeholder="Lighting setup, mood, visual references..."
-                value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
-                className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none transition h-28 resize-none text-sm font-bold" />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Category</label>
-                <Dropdown
-                    value={formData.category}
-                    onChange={value => setFormData(p => ({ ...p, category: value }))}
-                    options={CATEGORIES}
-                    placeholder="Select category"
-                />
-            </div>
-            <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Tags</label>
-                <input type="text" placeholder="night, low-light, color..."
-                    value={formData.tags} onChange={e => setFormData(p => ({ ...p, tags: e.target.value }))}
-                    className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none transition text-sm font-bold" />
-            </div>
-            <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Potential (1–5)</label>
-                <StarRating value={formData.rating} onChange={v => setFormData(p => ({ ...p, rating: v }))} />
-            </div>
-        </div>
-    </>
-);
-
-export default function Ideas() {
-    const { data, loading, addRecord, updateRecord, deleteRecord } = useAppContext();
-    const [showForm, setShowForm] = useState(false);
-    const [formData, setFormData] = useState(INITIAL_FORM_DATA);
-    const [isSaving, setIsSaving] = useState(false);
-    const [modalConfig, setModalConfig] = useState({ isOpen: false, type: null, data: null });
-    const [confirmConfig, setConfirmConfig] = useState(null);
-    const [activeCategory, setActiveCategory] = useState('All');
-
-    const categories = useMemo(() => {
-        const cats = new Set((data.ideas || []).map(i => i.category).filter(Boolean));
-        return ['All', ...Array.from(cats).sort()];
-    }, [data.ideas]);
-
-    const filtered = useMemo(() =>
-        activeCategory === 'All'
-            ? (data.ideas || [])
-            : (data.ideas || []).filter(i => i.category === activeCategory),
-        [data.ideas, activeCategory]
+function Rating({ value }) {
+    const rating = Number(value) || 0;
+    return (
+        <span className="flex flex-shrink-0 items-center gap-1 text-[13px] text-text-muted" aria-label={`Potential ${rating} of 5`}>
+            <Star size={14} className="text-brand-accent" fill="currentColor" aria-hidden />
+            <span className="tabular" aria-hidden>{rating}</span>
+        </span>
     );
+}
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setIsSaving(true);
-        try {
-            if (modalConfig.type === 'edit') {
-                await updateRecord('Ideas', modalConfig.data.id, formData);
-                setModalConfig({ isOpen: false, type: null, data: null });
-            } else {
-                await addRecord('Ideas', formData);
-            }
-            setShowForm(false);
-            setFormData(INITIAL_FORM_DATA);
-        } catch (err) {
-            alert('❌ ' + err.message);
-        } finally {
-            setIsSaving(false);
-        }
-    };
+function IdeaCard({ idea, onOpen }) {
+    const footer = [idea.createdBy, tagsOf(idea).join(', ')].filter(Boolean).join(' · ');
+    return (
+        <button type="button" onClick={onOpen} className="flex h-full w-full flex-col rounded-xl border border-card-border bg-card-bg p-5 text-left transition-colors hover:border-field-border hover:bg-surface-raised">
+            <span className="flex w-full items-center justify-between gap-3">
+                <span className="truncate text-[13px] text-text-muted">{idea.category || 'Uncategorised'}</span>
+                <Rating value={idea.rating} />
+            </span>
+            <span dir="auto" className="mt-2 line-clamp-2 w-full text-left font-semibold leading-snug">{idea.title}</span>
+            {idea.description && <span dir="auto" className="mt-1.5 line-clamp-3 w-full text-left text-sm leading-relaxed text-text-muted">{idea.description}</span>}
+            {footer && <span dir="auto" className="mt-auto w-full truncate pt-4 text-left text-[13px] text-text-subtle">{footer}</span>}
+        </button>
+    );
+}
 
-    const handleDelete = (idea) => {
-        setConfirmConfig({
-            title: 'Delete idea',
-            message: `Delete "${idea.title}"? This cannot be undone.`,
-            confirmLabel: 'Delete Idea',
-            onConfirm: async () => {
-                try { await deleteRecord('Ideas', idea.id); setConfirmConfig(null); }
-                catch (err) { alert('❌ ' + err.message); }
-            },
-        });
-    };
-
-    const openEdit = (idea) => {
-        setFormData({ ...idea });
-        setModalConfig({ isOpen: true, type: 'edit', data: idea });
-    };
-
-    const openView = (idea) => setModalConfig({ isOpen: true, type: 'view', data: idea });
-
-    if (loading) return (
-        <div className="h-full p-6 md:p-8 space-y-6 animate-pulse">
-            <div className="h-8 w-52 bg-brand-accent/10 rounded-xl" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[1,2,3,4].map(i => <div key={i} className="h-48 bg-brand-accent/10 rounded-3xl" />)}
-            </div>
+function IdeaDetails({ idea }) {
+    const tags = tagsOf(idea);
+    return (
+        <div className="space-y-6">
+            <h3 dir="auto" className="text-left text-xl font-semibold leading-snug tracking-tight">{idea.title}</h3>
+            {idea.description
+                ? <p dir="auto" className="whitespace-pre-wrap text-left text-sm leading-relaxed">{idea.description}</p>
+                : <p className="text-sm text-text-subtle">No concept written yet.</p>}
+            <DetailList rows={[
+                ['Category', idea.category || 'Uncategorised'],
+                ['Potential', <Rating key="rating" value={idea.rating} />],
+                ['Tags', tags.length ? tags.join(', ') : 'None'],
+                ['Suggested by', idea.createdBy || 'Not recorded'],
+            ]} />
         </div>
     );
+}
+
+function Ideas() {
+    const { data, loading } = useAppContext();
+    const { ideas } = data;
+    const { filters, setFilter, clearFilters, hasFilters, setPage, paginate } = useFilters(NO_FILTERS);
+    const panel = useRecordPanel({ type: 'Ideas', path: '/ideas', noun: 'idea', records: ideas, nameOf: idea => idea.title });
+
+    const categories = [...new Set(ideas.map(idea => idea.category).filter(Boolean))].sort();
+    const q = filters.query.trim().toLowerCase();
+    const visible = ideas.filter(idea =>
+        (!q || `${idea.title || ''} ${idea.description || ''} ${idea.tags || ''} ${idea.createdBy || ''}`.toLowerCase().includes(q))
+        && (filters.category === 'all' || idea.category === filters.category));
+    const { page, rows } = paginate(visible, PAGE_SIZE);
+
+    if (loading && ideas.length === 0) return <PageLoading label="Loading ideas" />;
 
     return (
-        <div className="h-full overflow-y-auto p-4 md:p-8 custom-scrollbar">
-            <div className="max-w-6xl mx-auto space-y-7 pb-10">
+        <Page>
+            <PageHeader title="Ideas" description={`${ideas.length} saved`}>
+                <Button variant="primary" onClick={() => panel.openNew()}><Plus size={16} /> New idea</Button>
+            </PageHeader>
 
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 className="text-2xl md:text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
-                            <span className="w-9 h-9 rounded-xl bg-brand-accent/10 border border-brand-accent/20 flex items-center justify-center text-brand-accent flex-shrink-0">
-                                <Lightbulb size={18} />
-                            </span>
-                            Creative <span className="text-brand-accent italic">Ideas</span>
-                        </h1>
-                        <p className="text-[10px] font-black text-text-subtle uppercase tracking-widest mt-1 ml-12">
-                            {(data.ideas || []).length} concept{(data.ideas || []).length !== 1 ? 's' : ''} cataloged
-                        </p>
-                    </div>
-                    <button
-                        onClick={() => { setShowForm(s => !s); setFormData(INITIAL_FORM_DATA); setModalConfig({ isOpen: false, type: null, data: null }); }}
-                        className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-2xl font-black text-sm shadow-lg hover:scale-[1.02] active:scale-95 transition-all"
-                    >
-                        {showForm ? <X size={16} /> : <Plus size={16} />}
-                        {showForm ? 'Cancel' : 'New Idea'}
-                    </button>
+            <FilterBar filters={filters} onChange={setFilter} onClear={clearFilters} hasFilters={hasFilters} placeholder="Search ideas">
+                <Dropdown
+                    className="flex-1 sm:w-52 sm:flex-none"
+                    ariaLabel="Category"
+                    value={filters.category}
+                    onChange={category => setFilter({ category })}
+                    options={[{ value: 'all', label: 'All categories' }, ...categories]}
+                />
+            </FilterBar>
+
+            {visible.length === 0 ? (
+                <div className="rounded-xl border border-card-border bg-card-bg">
+                    {ideas.length === 0 ? (
+                        <EmptyState icon={Lightbulb} title="No ideas yet" className="py-20"
+                            action={<Button variant="primary" onClick={() => panel.openNew()}><Plus size={16} /> New idea</Button>}>
+                            Save a concept here, then turn it into a project when you are ready to shoot.
+                        </EmptyState>
+                    ) : (
+                        <EmptyState icon={Search} title="No ideas match these filters" className="py-20"
+                            action={<Button onClick={clearFilters}>Clear filters</Button>} />
+                    )}
                 </div>
+            ) : (
+                <>
+                    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {rows.map(idea => <li key={idea.id} className="min-w-0"><IdeaCard idea={idea} onOpen={() => panel.openView(idea)} /></li>)}
+                    </ul>
+                    <Pagination page={page} pageSize={PAGE_SIZE} total={visible.length} onChange={setPage} />
+                </>
+            )}
 
-                {/* Add form */}
-                {showForm && (
-                    <form onSubmit={handleSubmit} className="bg-card-bg p-6 md:p-8 rounded-3xl border border-card-border shadow-2xl space-y-5 animate-in fade-in slide-in-from-top-4 duration-300">
-                        <h2 className="text-base font-black text-foreground uppercase tracking-widest">New Idea</h2>
-                        <IdeaFormFields formData={formData} setFormData={setFormData} />
-                        <button disabled={isSaving} type="submit"
-                            className="bg-primary text-primary-foreground p-4 rounded-2xl w-full font-black text-sm shadow-xl hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
-                            {isSaving && <Loader size={16} />}
-                            {isSaving ? 'Saving...' : 'Save Idea'}
-                        </button>
-                    </form>
+            <RecordPanel
+                panel={panel}
+                details={idea => <IdeaDetails idea={idea} />}
+                actions={idea => (
+                    <Link href={`/projects?new=1&idea=${encodeURIComponent(idea.id)}`} className={buttonClass()}><FolderPlus size={15} /> Start project</Link>
                 )}
-
-                {/* Category filter */}
-                {categories.length > 1 && (
-                    <div className="flex gap-2 flex-wrap">
-                        {categories.map(cat => (
-                            <button key={cat} onClick={() => setActiveCategory(cat)}
-                                className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border ${
-                                    activeCategory === cat
-                                        ? 'bg-primary text-primary-foreground border-primary shadow-lg'
-                                        : 'border-card-border text-text-subtle hover:border-brand-accent/30 hover:text-foreground'
-                                }`}>
-                                {cat}
-                            </button>
-                        ))}
-                    </div>
-                )}
-
-                {/* Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    {filtered.length === 0 ? (
-                        <div className="col-span-full py-28 bg-card-bg rounded-3xl border border-dashed border-card-border text-center text-text-subtle">
-                            <Lightbulb size={40} className="mx-auto mb-3 opacity-20" />
-                            <p className="font-black uppercase tracking-widest text-sm">No ideas yet</p>
-                            <p className="text-xs mt-1 font-medium">Start capturing your creative vision.</p>
-                        </div>
-                    ) : filtered.map(idea => (
-                        <div key={idea.id} className="bg-card-bg rounded-3xl border border-card-border hover:border-brand-accent/25 hover:shadow-xl hover: transition-all duration-300 overflow-hidden group relative flex flex-col">
-                            <div className="absolute top-0 right-0 w-20 h-20 bg-brand-accent/4 rounded-bl-full pointer-events-none group-hover:scale-150 transition-transform duration-700" />
-
-                            <div className="p-5 flex flex-col flex-1 space-y-4">
-                                {/* Category + stars */}
-                                <div className="flex items-center justify-between">
-                                    <span className="px-2.5 py-1 bg-brand-accent/8 text-brand-accent text-[9px] font-black uppercase tracking-widest rounded-lg border border-brand-accent/15 italic">
-                                        {idea.category}
-                                    </span>
-                                    <div className="flex items-center gap-0.5 text-brand-accent">
-                                        {[...Array(5)].map((_, i) => (
-                                            <Star key={i} size={11} fill={i < Number(idea.rating) ? 'currentColor' : 'none'} strokeWidth={1.5} />
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Title */}
-                                <h3 className="font-black text-lg text-foreground group-hover:text-brand-accent transition-colors leading-snug">
-                                    {idea.title}
-                                </h3>
-
-                                {/* Description */}
-                                {idea.description && (
-                                    <p className="text-xs text-text-subtle leading-relaxed font-medium line-clamp-2 italic">
-                                        &quot;{idea.description}&quot;
-                                    </p>
-                                )}
-
-                                {/* Tags */}
-                                {idea.tags && (
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {String(idea.tags).split(',').filter(t => t.trim()).map((tag, idx) => (
-                                            <span key={idx} className="flex items-center gap-1 px-2 py-0.5 bg-foreground/4 text-text-subtle text-[9px] font-black uppercase tracking-widest rounded-lg border border-card-border">
-                                                <Tag size={8} className="text-brand-accent" />
-                                                {tag.trim()}
-                                            </span>
-                                        ))}
-                                    </div>
-                                )}
-
-                                {/* Footer */}
-                                <div className="mt-auto pt-4 border-t border-card-border flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-6 h-6 rounded-lg bg-brand-accent/10 border border-brand-accent/20 flex items-center justify-center text-brand-accent font-black text-[10px]">
-                                            {idea.createdBy?.charAt(0)?.toUpperCase() || <User size={10} />}
-                                        </div>
-                                        <span className="text-[9px] font-black text-text-subtle uppercase tracking-widest">
-                                            {idea.createdBy || 'Anonymous'}
-                                        </span>
-                                    </div>
-                                    <ActionButtons onView={() => openView(idea)} onEdit={() => openEdit(idea)} onDelete={() => handleDelete(idea)} />
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            <ConfirmDialog
-                isOpen={!!confirmConfig}
-                title={confirmConfig?.title}
-                message={confirmConfig?.message}
-                confirmLabel={confirmConfig?.confirmLabel}
-                onCancel={() => setConfirmConfig(null)}
-                onConfirm={confirmConfig?.onConfirm}
+                form={props => <IdeaForm key={panel.selected?.id ?? 'new'} idea={panel.selected} {...props} />}
             />
+        </Page>
+    );
+}
 
-            {/* Modals */}
-            <AppModal isOpen={modalConfig.isOpen} onClose={() => setModalConfig({ isOpen: false, type: null, data: null })}
-                title={modalConfig.type === 'edit' ? 'Edit Idea' : 'Idea Details'}>
-                {modalConfig.type === 'edit' ? (
-                    <form onSubmit={handleSubmit} className="space-y-5">
-                        <IdeaFormFields formData={formData} setFormData={setFormData} />
-                        <button disabled={isSaving} type="submit"
-                            className="bg-primary text-primary-foreground p-4 rounded-2xl w-full font-black shadow-lg hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
-                            {isSaving && <Loader size={16} />}
-                            {isSaving ? 'Updating...' : 'Update Idea'}
-                        </button>
-                    </form>
-                ) : modalConfig.data && (() => {
-                    const idea = modalConfig.data;
-                    return (
-                        <div className="space-y-5">
-                            <div className="flex justify-between items-start pb-5 border-b border-card-border">
-                                <div className="space-y-2 flex-1 pr-4">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <span className="px-3 py-1 bg-brand-accent/10 text-brand-accent text-[10px] font-black uppercase tracking-widest rounded-full border border-brand-accent/15 italic">
-                                            {idea.category}
-                                        </span>
-                                        <div className="flex text-brand-accent">
-                                            {[...Array(5)].map((_, i) => <Star key={i} size={14} fill={i < Number(idea.rating) ? 'currentColor' : 'none'} />)}
-                                        </div>
-                                    </div>
-                                    <h3 className="text-2xl font-black text-foreground leading-tight">{idea.title}</h3>
-                                </div>
-                                <div className="w-14 h-14 rounded-2xl bg-brand-accent/10 border border-brand-accent/15 flex items-center justify-center text-brand-accent flex-shrink-0">
-                                    <Lightbulb size={26} />
-                                </div>
-                            </div>
-
-                            {idea.description && (
-                                <p className="text-sm text-text-muted leading-relaxed italic bg-foreground/3 p-4 rounded-2xl border border-card-border">
-                                    &quot;{idea.description}&quot;
-                                </p>
-                            )}
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="bg-foreground/3 p-4 rounded-2xl border border-card-border">
-                                    <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest mb-2">Creator</p>
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-8 h-8 rounded-xl bg-brand-accent/10 border border-brand-accent/20 flex items-center justify-center text-brand-accent font-black text-sm">
-                                            {idea.createdBy?.charAt(0)?.toUpperCase() || '?'}
-                                        </div>
-                                        <p className="text-sm font-black text-foreground">{idea.createdBy || 'Anonymous'}</p>
-                                    </div>
-                                </div>
-                                {idea.tags && (
-                                    <div className="bg-foreground/3 p-4 rounded-2xl border border-card-border">
-                                        <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest mb-2">Keywords</p>
-                                        <div className="flex flex-wrap gap-1">
-                                            {String(idea.tags).split(',').filter(t => t.trim()).map((tag, idx) => (
-                                                <span key={idx} className="px-2 py-0.5 bg-background border border-card-border rounded-lg text-text-subtle text-[10px] font-bold">
-                                                    #{tag.trim()}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    );
-                })()}
-            </AppModal>
-        </div>
+export default function IdeasPage() {
+    return (
+        <Suspense fallback={<PageLoading label="Loading ideas" />}>
+            <Ideas />
+        </Suspense>
     );
 }

@@ -5,6 +5,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { tasksService } from '@/services/tasksService';
 import { useSession } from 'next-auth/react';
 import { useAppContext } from './AppContext';
+import { COLUMNS } from '@/constants/taskConstants';
 
 const TasksContext = createContext();
 
@@ -30,7 +31,6 @@ export function TasksProvider({ children }) {
                 setColumns(columnsData);
             } else {
                 // Fallback to defaults defined in constants if sheet is empty
-                const { COLUMNS } = require('@/constants/taskConstants');
                 setColumns(COLUMNS);
             }
         } catch (error) {
