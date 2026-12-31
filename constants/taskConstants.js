@@ -9,22 +9,41 @@ export const TASK_STATUSES = {
 };
 
 export const TASK_TYPES = [
-    { id: 'photography-session', label: 'Photography Session', icon: 'Camera' },
-    { id: 'video-production', label: 'Video Production', icon: 'Video' },
-    { id: 'editing-task', label: 'Editing Task', icon: 'Scissors' },
-    { id: 'client-request', label: 'Client Request', icon: 'User' },
-    { id: 'marketing-content', label: 'Marketing Content', icon: 'Megaphone' },
-    { id: 'social-media-content', label: 'Social Media', icon: 'Share2' },
-    { id: 'equipment-preparation', label: 'Equipment Prep', icon: 'Settings' },
-    { id: 'administrative-task', label: 'Admin Task', icon: 'FileText' },
+    { id: 'photography-session', label: 'Photography session' },
+    { id: 'video-production', label: 'Video production' },
+    { id: 'editing-task', label: 'Editing' },
+    { id: 'client-request', label: 'Client request' },
+    { id: 'marketing-content', label: 'Marketing content' },
+    { id: 'social-media-content', label: 'Social media' },
+    { id: 'equipment-preparation', label: 'Equipment prep' },
+    { id: 'administrative-task', label: 'Admin' },
 ];
 
-export const TASK_PRIORITIES = {
-    URGENT: { id: 'urgent', label: 'Urgent', color: 'text-red-600', bg: 'bg-red-50' },
-    HIGH: { id: 'high', label: 'High', color: 'text-orange-600', bg: 'bg-orange-50' },
-    MEDIUM: { id: 'medium', label: 'Medium', color: 'text-blue-600', bg: 'bg-blue-50' },
-    LOW: { id: 'low', label: 'Low', color: 'text-slate-600', bg: 'bg-slate-100' },
-};
+export const TASK_PRIORITIES = [
+    { id: 'urgent', label: 'Urgent', tone: 'danger' },
+    { id: 'high',   label: 'High',   tone: 'warning' },
+    { id: 'medium', label: 'Medium', tone: 'info' },
+    { id: 'low',    label: 'Low',    tone: 'neutral' },
+];
+
+/**
+ * Stage colours. The class name is what the sheet stores, so the names stay;
+ * globals.css defines the calmer shades they stand for.
+ */
+export const STAGE_COLORS = [
+    { value: 'bg-slate-500',   label: 'Slate' },
+    { value: 'bg-blue-500',    label: 'Blue' },
+    { value: 'bg-amber-500',   label: 'Amber' },
+    { value: 'bg-purple-500',  label: 'Purple' },
+    { value: 'bg-emerald-500', label: 'Emerald' },
+    { value: 'bg-red-500',     label: 'Red' },
+    { value: 'bg-pink-500',    label: 'Pink' },
+    { value: 'bg-indigo-500',  label: 'Indigo' },
+    { value: 'bg-cyan-500',    label: 'Cyan' },
+    { value: 'bg-orange-500',  label: 'Orange' },
+    { value: 'bg-teal-500',    label: 'Teal' },
+    { value: 'bg-lime-500',    label: 'Lime' },
+];
 
 export const COLUMNS = [
     TASK_STATUSES.PLANNING,

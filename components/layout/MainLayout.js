@@ -1,202 +1,183 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useSession, signOut } from 'next-auth/react';
-import {
-    LayoutDashboard, Users, Wallet, FolderKanban, Menu, X, Lightbulb,
-    ListChecks, LayoutList, LogOut, User as UserIcon
-} from 'lucide-react';
-import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
+import { LogOut, Menu, PanelLeft, Search, X } from 'lucide-react';
+import { MotionConfig } from 'framer-motion';
 
+import logoDark from '@/assets/logo.svg';
+import logoLight from '@/assets/logo-light.png';
 import { AppProvider } from '@/context/AppContext';
 import { TasksProvider } from '@/context/TasksContext';
+import { ToastProvider } from '@/components/ui/Toast';
 import ThemeToggle from '@/components/ui/ThemeToggle';
+import Avatar from '@/components/ui/Avatar';
+import Button from '@/components/ui/Button';
+import CommandPalette from '@/components/layout/CommandPalette';
+import { getNavSections } from '@/components/layout/navigation';
+import { useDialog } from '@/hooks/useDialog';
+import { useStoredState } from '@/hooks/useStoredState';
+
+function Brand() {
+    return (
+        <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-md">
+            <span className="flex size-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#151617] ring-1 ring-card-border light:hidden">
+                {/* The artwork has wide margins and is drawn for a carbon backdrop */}
+                <Image src={logoDark} alt="" className="size-full scale-120 object-cover" />
+            </span>
+            <Image src={logoLight} alt="" loading="eager" className="hidden size-8 flex-shrink-0 light:block" />
+            <span className="text-[15px] font-semibold tracking-tight text-sidebar-foreground">Caprice</span>
+        </Link>
+    );
+}
 
 export default function MainLayout({ children }) {
-    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const pathname = usePathname();
     const { data: session } = useSession();
     const isAdmin = session?.user?.role === 'Admin';
 
-    const navItems = [
-        { href: '/',          label: 'Dashboard', icon: LayoutDashboard },
-        { href: '/tasks',     label: 'Tasks',     icon: LayoutList },
-        { href: '/projects',  label: 'Projects',  icon: FolderKanban },
-        { href: '/wallet',    label: 'Wallet',    icon: Wallet,     adminOnly: true },
-        { href: '/members',   label: 'Members',   icon: Users,      adminOnly: true },
-        { href: '/ideas',     label: 'Ideas',     icon: Lightbulb },
-        { href: '/checklist', label: 'Checklist', icon: ListChecks },
-    ];
+    const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [sidebar, setSidebar] = useStoredState('caprice-sidebar', 'open');
+    const collapsed = sidebar === 'collapsed';
+    const isLogin = pathname === '/login';
 
-    const filteredNavItems = navItems.filter(item => !item.adminOnly || isAdmin);
-    const closeSidebar = () => setIsSidebarOpen(false);
+    const closeDrawer = () => setIsDrawerOpen(false);
+    const drawerRef = useDialog(isDrawerOpen, closeDrawer);
 
-    if (pathname === '/login') return <>{children}</>;
+    useEffect(() => {
+        if (isLogin) return;
+        const onKeyDown = (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                setIsSearchOpen(open => !open);
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [isLogin]);
+
+    if (isLogin) return <>{children}</>;
+
+    // Labels hide only on the desktop rail; the mobile drawer always shows them.
+    const labelClass = collapsed ? 'md:hidden' : '';
+    const isActive = (href) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
 
     return (
-        <AppProvider>
-            <TasksProvider>
-                <div className="bg-background text-foreground h-screen overflow-hidden flex flex-col md:flex-row">
+        <MotionConfig reducedMotion="user">
+            <AppProvider>
+                <TasksProvider>
+                    <ToastProvider>
+                        <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground md:flex-row">
+                            <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[210] focus:rounded-md focus:bg-card-bg focus:px-3 focus:py-2 focus:text-sm">
+                                Skip to content
+                            </a>
 
-                    {/* ── Mobile Header ─────────────────────────────────────── */}
-                    <header className="md:hidden sticky top-0 z-50 bg-sidebar-bg/95 backdrop-blur-xl border-b border-brand-accent/15 flex justify-between items-center px-4 py-3">
-                        <div className="flex items-center gap-3">
-                            {session?.user?.image && (
-                                <div className="w-8 h-8 rounded-xl border border-brand-accent/30 overflow-hidden shadow-sm">
-                                    <img src={session.user.image} alt={session.user.name} className="w-full h-full object-cover" />
+                            {/* Mobile header */}
+                            <header className="flex flex-shrink-0 items-center justify-between border-b border-card-border bg-sidebar-bg px-3 py-2 md:hidden">
+                                <div className="flex items-center gap-1.5">
+                                    <Button variant="ghost" size="icon" onClick={() => setIsDrawerOpen(true)} aria-label="Open menu"><Menu size={20} /></Button>
+                                    <Brand />
                                 </div>
-                            )}
-                            <div className="text-[17px] font-black text-sidebar-foreground tracking-tighter uppercase italic leading-none">
-                                CAPRICE <span className="text-sidebar-foreground/40 font-light not-italic text-sm">MGMT</span>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-1">
-                            <ThemeToggle />
-                            {session && (
-                                <button
-                                    onClick={() => signOut({ callbackUrl: '/login' })}
-                                    className="p-2 text-sidebar-foreground/40 hover:text-red-400 transition-colors rounded-lg"
-                                    title="Logout"
-                                >
-                                    <LogOut size={18} />
-                                </button>
-                            )}
-                            <motion.button
-                                onClick={() => setIsSidebarOpen(v => !v)}
-                                whileTap={{ scale: 0.9 }}
-                                className="p-2 text-sidebar-foreground/70 hover:text-sidebar-foreground rounded-lg transition-colors"
+                                <Button variant="ghost" size="icon" onClick={() => setIsSearchOpen(true)} aria-label="Search"><Search size={19} /></Button>
+                            </header>
+
+                            {isDrawerOpen && <div className="animate-in fixed inset-0 z-[80] bg-overlay md:hidden" onClick={closeDrawer} />}
+
+                            {/* Sidebar: static rail on desktop, drawer on mobile */}
+                            <aside
+                                ref={drawerRef}
+                                tabIndex={-1}
+                                className={`fixed inset-y-0 left-0 z-[85] flex w-64 flex-col border-r border-card-border bg-sidebar-bg text-sidebar-foreground outline-none transition-[transform,visibility,width] duration-200 ease-out md:visible md:static md:z-auto md:translate-x-0
+                                    ${isDrawerOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'}
+                                    ${collapsed ? 'md:w-15' : 'md:w-60'}`}
                             >
-                                {isSidebarOpen ? <X size={22} /> : <Menu size={22} />}
-                            </motion.button>
-                        </div>
-                    </header>
-
-                    {/* ── Mobile Overlay ────────────────────────────────────── */}
-                    <AnimatePresence>
-                        {isSidebarOpen && (
-                            <motion.div
-                                className="fixed inset-0 bg-black/70 backdrop-blur-sm z-30 md:hidden"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.2 }}
-                                onClick={closeSidebar}
-                            />
-                        )}
-                    </AnimatePresence>
-
-                    {/* ── Sidebar ───────────────────────────────────────────── */}
-                    <aside className={`
-                        fixed inset-y-0 left-0 z-40 w-[17rem] bg-sidebar-bg text-sidebar-foreground transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]
-                        md:relative md:translate-x-0
-                        ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-                        flex flex-col border-r border-brand-accent/10 shadow-2xl shadow-black/50
-                    `}>
-
-                        {/* Logo */}
-                        <div className="px-7 pt-8 pb-6 flex-shrink-0 flex items-start justify-between gap-2">
-                            <div>
-                                <div className="text-[22px] font-black text-sidebar-foreground tracking-tighter uppercase italic leading-none">
-                                    CAPRICE
+                                <div className={`flex flex-shrink-0 items-center justify-between gap-2 px-3 pb-2 pt-3 ${collapsed ? 'md:justify-center' : ''}`}>
+                                    <div className={labelClass}><Brand /></div>
+                                    <Button variant="ghost" size="icon" className="md:hidden" onClick={closeDrawer} aria-label="Close menu"><X size={19} /></Button>
+                                    <Button variant="ghost" size="icon" className="max-md:hidden"
+                                        onClick={() => setSidebar(collapsed ? 'open' : 'collapsed')}
+                                        title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                                        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                                        aria-expanded={!collapsed}
+                                    >
+                                        <PanelLeft size={17} />
+                                    </Button>
                                 </div>
-                                <div className="text-sidebar-foreground/20 font-light not-italic text-[11px] tracking-[0.35em] uppercase mt-0.5">
-                                    MGMT · Studio
+
+                                <div className="px-3 pb-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => { closeDrawer(); setIsSearchOpen(true); }}
+                                        title="Search (Ctrl+K)"
+                                        aria-label="Search"
+                                        className={`flex h-9 w-full items-center gap-2.5 rounded-lg border border-field-border px-2.5 text-sm text-text-muted transition-colors hover:text-foreground ${collapsed ? 'md:justify-center md:px-0' : ''}`}
+                                    >
+                                        <Search size={16} className="flex-shrink-0" aria-hidden />
+                                        <span className={labelClass}>Search</span>
+                                        <kbd className={`ml-auto font-sans text-xs text-text-subtle max-md:hidden ${labelClass}`}>Ctrl K</kbd>
+                                    </button>
                                 </div>
-                            </div>
-                            <ThemeToggle className="hidden md:inline-flex" />
-                        </div>
 
-                        {/* Nav */}
-                        <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto custom-scrollbar">
-                            <LayoutGroup>
-                                {filteredNavItems.map((item) => {
-                                    const Icon = item.icon;
-                                    const isActive = pathname === item.href;
-                                    return (
-                                        <Link
-                                            key={item.href}
-                                            href={item.href}
-                                            onClick={closeSidebar}
-                                            className={`
-                                                relative flex items-center gap-3.5 px-4 py-3 rounded-2xl transition-colors duration-150 group
-                                                ${isActive ? 'text-sidebar-bg' : 'text-sidebar-foreground/40 hover:text-sidebar-foreground/80 hover:bg-sidebar-foreground/[0.04]'}
-                                            `}
-                                        >
-                                            {isActive && (
-                                                <motion.span
-                                                    layoutId="sidebar-active"
-                                                    className="absolute inset-0 rounded-2xl bg-sidebar-accent"
-                                                    style={{ zIndex: -1 }}
-                                                    transition={{ type: 'spring', stiffness: 420, damping: 38 }}
-                                                />
-                                            )}
-                                            <Icon
-                                                size={16}
-                                                strokeWidth={isActive ? 2.5 : 2}
-                                                className="flex-shrink-0"
-                                            />
-                                            <span className="text-[10px] font-black uppercase tracking-[0.18em]">
-                                                {item.label}
-                                            </span>
-                                        </Link>
-                                    );
-                                })}
-                            </LayoutGroup>
-                        </nav>
-
-                        {/* User Card */}
-                        {session?.user && (
-                            <div className="mx-3 mb-4 mt-2 p-4 rounded-[22px] bg-sidebar-foreground/[0.03] border border-sidebar-foreground/[0.06]">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <div className="relative flex-shrink-0">
-                                        <div className="w-10 h-10 rounded-[13px] bg-brand-accent/10 border border-brand-accent/20 flex items-center justify-center text-brand-accent overflow-hidden">
-                                            {session.user.image ? (
-                                                <img src={session.user.image} alt={session.user.name} className="w-full h-full object-cover" />
-                                            ) : (
-                                                <UserIcon size={20} />
-                                            )}
+                                <nav aria-label="Main" className="custom-scrollbar flex-1 overflow-y-auto px-3 pb-3">
+                                    {getNavSections(isAdmin).map(section => (
+                                        <div key={section.label} className="pt-3">
+                                            <p className={`px-2.5 pb-1 text-xs text-text-subtle ${labelClass}`}>{section.label}</p>
+                                            {collapsed && <div className="mx-2 mb-2 border-t border-card-border max-md:hidden" />}
+                                            <ul className="space-y-0.5">
+                                                {section.items.map(({ href, label, icon: Icon }) => {
+                                                    const active = isActive(href);
+                                                    return (
+                                                        <li key={href}>
+                                                            <Link
+                                                                href={href}
+                                                                onClick={closeDrawer}
+                                                                aria-current={active ? 'page' : undefined}
+                                                                title={collapsed ? label : undefined}
+                                                                className={`flex h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors md:h-9 ${collapsed ? 'md:justify-center md:px-0' : ''} ${active
+                                                                    ? 'bg-sidebar-active font-medium text-foreground'
+                                                                    : 'text-text-muted hover:bg-sidebar-active/60 hover:text-foreground'}`}
+                                                            >
+                                                                <Icon size={17} className={`flex-shrink-0 ${active ? 'text-brand-accent' : ''}`} aria-hidden />
+                                                                <span className={collapsed ? 'md:sr-only' : ''}>{label}</span>
+                                                            </Link>
+                                                        </li>
+                                                    );
+                                                })}
+                                            </ul>
                                         </div>
-                                        <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-sidebar-bg rounded-full" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-[11px] font-black text-sidebar-foreground uppercase tracking-wide truncate leading-none mb-1">
-                                            {session.user.name}
-                                        </p>
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-brand-accent" />
-                                            <p className="text-[9px] font-black text-brand-accent/70 uppercase tracking-[0.2em]">
-                                                {session.user.role || 'Member'}
-                                            </p>
+                                    ))}
+                                </nav>
+
+                                {session?.user && (
+                                    <div className={`flex flex-shrink-0 items-center gap-2.5 border-t border-card-border p-3 ${collapsed ? 'md:flex-col' : ''}`}>
+                                        <Avatar name={session.user.name} image={session.user.image} />
+                                        <div className={`min-w-0 flex-1 ${labelClass}`}>
+                                            <p dir="auto" className="truncate text-left text-sm font-medium leading-tight">{session.user.name}</p>
+                                            <p className="text-xs text-text-muted">{session.user.role || 'Member'}</p>
+                                        </div>
+                                        <div className={`flex ${collapsed ? 'md:flex-col' : ''}`}>
+                                            <ThemeToggle />
+                                            <Button variant="ghost" size="icon" title="Sign out" aria-label="Sign out" onClick={() => signOut({ callbackUrl: '/login' })}>
+                                                <LogOut size={17} />
+                                            </Button>
                                         </div>
                                     </div>
-                                </div>
-                                <motion.button
-                                    onClick={() => signOut({ callbackUrl: '/login' })}
-                                    whileHover={{ scale: 1.02 }}
-                                    whileTap={{ scale: 0.97 }}
-                                    className="w-full flex items-center justify-center gap-2.5 py-3 rounded-xl bg-sidebar-foreground/[0.04] text-sidebar-foreground/30 hover:bg-red-500/15 hover:text-red-400 transition-colors font-black uppercase tracking-[0.18em] text-[9px] border border-sidebar-foreground/[0.05] hover:border-red-500/20"
-                                >
-                                    <LogOut size={13} />
-                                    Sign Out
-                                </motion.button>
-                            </div>
-                        )}
+                                )}
+                            </aside>
 
-                        <div className="px-6 pb-5 pt-2 border-t border-sidebar-foreground/[0.04] text-center flex-shrink-0">
-                            <p className="text-[8px] text-sidebar-foreground/15 font-black uppercase tracking-[0.45em]">
-                                © 2026 CAPRICE MEDIA
-                            </p>
+                            <main id="main" className="relative min-h-0 flex-1 overflow-hidden">
+                                {children}
+                            </main>
                         </div>
-                    </aside>
 
-                    {/* ── Main Content ──────────────────────────────────────── */}
-                    <main className="flex-1 overflow-hidden relative">
-                        {children}
-                    </main>
-                </div>
-            </TasksProvider>
-        </AppProvider>
+                        {isSearchOpen && <CommandPalette onClose={() => setIsSearchOpen(false)} isAdmin={isAdmin} />}
+                    </ToastProvider>
+                </TasksProvider>
+            </AppProvider>
+        </MotionConfig>
     );
 }

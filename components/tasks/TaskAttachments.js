@@ -1,112 +1,60 @@
 'use client';
+import { useRef } from 'react';
+import { FileText, Paperclip, X } from 'lucide-react';
+import Button from '@/components/ui/Button';
+import { useToast } from '@/components/ui/Toast';
 
-import { useState, useRef } from 'react';
-import { Paperclip, X, Image as ImageIcon, FileText, Loader2, Plus, ExternalLink } from 'lucide-react';
+/** onChange takes an updater function, so a finished upload cannot undo other edits. */
+export default function TaskAttachments({ attachments, onChange, isUploading, onUploadingChange }) {
+    const inputRef = useRef(null);
+    const toast = useToast();
 
-export default function TaskAttachments({ attachments = [], onChange }) {
-    const [isUploading, setIsUploading] = useState(false);
-    const fileInputRef = useRef(null);
-
-    const handleUpload = async (e) => {
-        const file = e.target.files?.[0];
+    const upload = async (event) => {
+        const input = event.target;
+        const file = input.files?.[0];
         if (!file) return;
 
-        setIsUploading(true);
-        const formData = new FormData();
-        formData.append('file', file);
-
+        onUploadingChange(true);
         try {
-            const res = await fetch('/api/upload', {
-                method: 'POST',
-                body: formData,
-            });
-
-            if (!res.ok) throw new Error('Upload failed');
-            const data = await res.json();
-
-            const updated = [...attachments, { 
-                id: Date.now(), 
-                url: data.url, 
-                name: data.name,
-                type: file.type 
-            }];
-            onChange(updated);
-        } catch (error) {
-            console.error(error);
-            alert('Upload failed: ' + error.message);
+            const body = new FormData();
+            body.append('file', file);
+            const res = await fetch('/api/upload', { method: 'POST', body });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Upload failed');
+            onChange(list => [...list, { id: Date.now(), url: data.url, name: data.name, type: file.type }]);
+        } catch (err) {
+            toast.error(`“${file.name}” was not uploaded: ${err.message}`);
         } finally {
-            setIsUploading(false);
-            if (fileInputRef.current) fileInputRef.current.value = '';
+            onUploadingChange(false);
+            input.value = '';
         }
     };
 
-    const removeAttachment = (id) => {
-        const updated = attachments.filter(a => a.id !== id);
-        onChange(updated);
-    };
-
     return (
-        <div className="space-y-4">
-            <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-text-muted mb-2 ml-1 flex items-center gap-2">
-                <Paperclip size={12} /> Attachments & Images
-            </label>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {attachments.map((file) => (
-                    <div 
-                        key={file.id} 
-                        className="group relative flex items-center gap-3 p-3 rounded-xl border border-card-border bg-accent-slate/30 hover:border-brand-accent/30 transition-all"
-                    >
-                        <div className="w-10 h-10 rounded-lg bg-background flex items-center justify-center text-brand-accent border border-card-border overflow-hidden">
-                            {file.type?.startsWith('image/') ? (
-                                <img src={file.url} alt={file.name} className="w-full h-full object-cover" />
-                            ) : (
-                                <FileText size={18} />
-                            )}
-                        </div>
-                        <div className="flex-1 min-w-0 pr-6">
-                            <p className="text-xs font-bold text-foreground truncate">{file.name}</p>
-                            <a 
-                                href={file.url} 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                className="text-[10px] font-black text-brand-accent uppercase tracking-widest hover:underline flex items-center gap-1"
-                            >
-                                View File <ExternalLink size={8} />
+        <section aria-label="Files">
+            <h3 className="mb-1.5 text-[13px] font-medium">Files</h3>
+            {attachments.length > 0 && (
+                <ul className="mb-2 divide-y divide-card-border rounded-lg border border-card-border">
+                    {attachments.map(file => (
+                        <li key={file.id} className="flex items-center pr-1">
+                            <a href={file.url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 text-sm underline-offset-4 hover:underline">
+                                <span className="flex size-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-raised text-text-muted">
+                                    {file.type?.startsWith('image/')
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        ? <img src={file.url} alt="" className="size-full object-cover" />
+                                        : <FileText size={17} aria-hidden />}
+                                </span>
+                                <span dir="auto" className="truncate text-left">{file.name}</span>
                             </a>
-                        </div>
-                        <button 
-                            onClick={() => removeAttachment(file.id)}
-                            className="absolute top-2 right-2 p-1 text-text-muted hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
-                        >
-                            <X size={14} />
-                        </button>
-                    </div>
-                ))}
-
-                <button 
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={isUploading}
-                    className="flex items-center justify-center gap-3 p-5 rounded-xl border border-dashed border-card-border bg-accent-slate/20 hover:border-brand-accent/40 hover:bg-brand-accent/5 transition-all text-text-muted hover:text-brand-accent group"
-                >
-                    {isUploading ? (
-                        <Loader2 size={20} className="animate-spin" />
-                    ) : (
-                        <>
-                            <Plus size={20} className="group-hover:scale-110 transition-transform" />
-                            <span className="text-xs font-black uppercase tracking-widest">Add Attachment</span>
-                        </>
-                    )}
-                </button>
-            </div>
-
-            <input 
-                ref={fileInputRef}
-                type="file" 
-                className="hidden" 
-                onChange={handleUpload}
-                accept="image/*,.pdf,.doc,.docx"
-            />
-        </div>
+                            <Button variant="ghost" size="icon" className="size-9! text-text-subtle!" aria-label={`Remove ${file.name}`} onClick={() => onChange(list => list.filter(f => f.id !== file.id))}><X size={15} /></Button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <Button loading={isUploading} onClick={() => inputRef.current.click()}>
+                {!isUploading && <Paperclip size={15} />} {isUploading ? 'Uploading' : 'Attach a file'}
+            </Button>
+            <input ref={inputRef} type="file" className="hidden" onChange={upload} accept="image/*,.pdf,.doc,.docx" aria-label="Attach a file" />
+        </section>
     );
 }

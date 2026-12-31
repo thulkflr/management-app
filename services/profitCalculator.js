@@ -1,9 +1,4 @@
-const toNumber = (value) => {
-    const amount = Number(value);
-    return Number.isFinite(amount) ? amount : 0;
-};
-
-const roundMoney = (value) => Number(toNumber(value).toFixed(2));
+import { roundMoney, toNumber } from '@/lib/format';
 
 export function getInvestedAmountsByPartner(transactions = []) {
     return transactions.reduce((totals, tx) => {
@@ -55,3 +50,9 @@ export function calculateProfits(partners = [], netProfit = 0) {
         };
     });
 }
+
+/** Each member with their share: { member, percentage (0 to 1), profit, totalInvestedAmount } */
+export const getPartnerShares = (members, netProfit) =>
+    calculateProfits(members, netProfit).map((share, index) => ({ member: members[index], ...share }));
+
+export const formatShare = (percentage) => `${Number((percentage * 100).toFixed(1))}%`;
