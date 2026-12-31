@@ -47,7 +47,7 @@ export default function KanbanBoard() {
         return (
             <div className="flex flex-col items-center justify-center h-[60vh]">
                 <Loader2 className="animate-spin text-brand-accent mb-4" size={40} />
-                <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-[10px]">Loading Board...</p>
+                <p className="text-text-subtle font-bold uppercase tracking-[0.2em] text-[10px]">Loading Board...</p>
             </div>
         );
     }
@@ -82,7 +82,7 @@ export default function KanbanBoard() {
                     </button>
                     <button 
                         onClick={() => handleAddTask()}
-                        className="flex items-center justify-center gap-2 bg-brand-accent text-background px-4 md:px-6 py-2.5 md:py-3 rounded-xl md:rounded-2xl font-black text-[10px] md:text-xs uppercase tracking-widest shadow-lg shadow-brand-accent/20 hover:scale-[1.02] active:scale-95 transition-all flex-1 md:flex-none"
+                        className="flex items-center justify-center gap-2 bg-primary text-primary-foreground px-4 md:px-6 py-2.5 md:py-3 rounded-xl md:rounded-2xl font-black text-[10px] md:text-xs uppercase tracking-widest shadow-lg hover:scale-[1.02] active:scale-95 transition-all flex-1 md:flex-none"
                     >
                         <Plus size={16} />
                         <span className="hidden xs:inline">New Task</span>

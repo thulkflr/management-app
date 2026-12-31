@@ -43,7 +43,7 @@ export default function TaskDetailPage() {
             <div className="max-w-5xl mx-auto py-8 px-4 flex items-center justify-center min-h-[60vh]">
                 <div className="flex flex-col items-center gap-4">
                     <Loader2 size={32} className="animate-spin text-brand-accent" />
-                    <p className="text-xs font-black uppercase tracking-widest text-foreground/30">Loading task...</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-text-subtle">Loading task...</p>
                 </div>
             </div>
         </div>
@@ -52,8 +52,8 @@ export default function TaskDetailPage() {
     if (!task) return (
         <div className="h-full overflow-y-auto custom-scrollbar">
             <div className="max-w-5xl mx-auto py-8 px-4 flex flex-col items-center justify-center min-h-[60vh] gap-6">
-                <p className="text-lg font-black text-foreground/40">Task not found</p>
-                <Link href="/tasks" className="px-6 py-3 bg-brand-accent text-background rounded-xl font-bold hover:opacity-90 transition">
+                <p className="text-lg font-black text-text-subtle">Task not found</p>
+                <Link href="/tasks" className="px-6 py-3 bg-primary text-primary-foreground rounded-xl font-bold hover:opacity-90 transition">
                     ← Back to Tasks
                 </Link>
             </div>
@@ -72,7 +72,7 @@ export default function TaskDetailPage() {
                 <div className="flex items-center gap-4 mb-8">
                     <Link 
                         href="/tasks"
-                        className="p-2.5 bg-card-bg border border-card-border rounded-xl text-foreground/40 hover:text-brand-accent hover:border-brand-accent/30 transition-all group"
+                        className="p-2.5 bg-card-bg border border-card-border rounded-xl text-text-subtle hover:text-brand-accent hover:border-brand-accent/30 transition-all group"
                     >
                         <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
                     </Link>
@@ -94,7 +94,7 @@ export default function TaskDetailPage() {
                                 <h2 className="text-sm font-black uppercase tracking-widest text-foreground">Description</h2>
                             </div>
                             <div className="prose prose-invert max-w-none">
-                                <p className="text-foreground/80 leading-relaxed font-medium whitespace-pre-wrap">
+                                <p className="text-foreground leading-relaxed font-medium whitespace-pre-wrap">
                                     {task.description || 'No description provided for this task.'}
                                 </p>
                             </div>
@@ -114,13 +114,13 @@ export default function TaskDetailPage() {
                                         <div
                                             key={item.id}
                                             className={`flex items-center gap-3 p-3 rounded-xl border ${
-                                                item.checked ? 'bg-emerald-500/5 border-emerald-500/10' : 'bg-background border-card-border'
+                                                item.checked ? 'bg-success/5 border-success/10' : 'bg-background border-card-border'
                                             }`}
                                         >
                                             {item.checked ? (
-                                                <CheckCircle2 size={18} className="text-emerald-500 flex-shrink-0" />
+                                                <CheckCircle2 size={18} className="text-success flex-shrink-0" />
                                             ) : (
-                                                <Circle size={18} className="text-text-muted/30 flex-shrink-0" />
+                                                <Circle size={18} className="text-text-subtle flex-shrink-0" />
                                             )}
                                             <span className={`text-sm font-bold ${item.checked ? 'line-through text-text-muted' : 'text-foreground'}`}>
                                                 {item.text}
@@ -179,7 +179,7 @@ export default function TaskDetailPage() {
                         <div className="bg-card-bg border border-card-border rounded-3xl p-8 shadow-sm space-y-8">
                             {/* Status */}
                             <div>
-                                <label className="block text-[9px] font-black uppercase tracking-[0.2em] text-foreground/40 mb-3 flex items-center gap-2">
+                                <label className="block text-[9px] font-black uppercase tracking-[0.2em] text-text-subtle mb-3 flex items-center gap-2">
                                     <Tag size={12} className="text-brand-accent" /> Status
                                 </label>
                                 <div className="bg-background border border-card-border rounded-2xl p-4 flex items-center justify-between">
@@ -191,7 +191,7 @@ export default function TaskDetailPage() {
                             {/* Details Grid */}
                             <div className="space-y-6">
                                 <div>
-                                    <label className="block text-[9px] font-black uppercase tracking-[0.2em] text-foreground/40 mb-3 flex items-center gap-2">
+                                    <label className="block text-[9px] font-black uppercase tracking-[0.2em] text-text-subtle mb-3 flex items-center gap-2">
                                         <Flag size={12} className="text-brand-accent" /> Priority
                                     </label>
                                     <div className="flex items-center gap-3">
@@ -202,7 +202,7 @@ export default function TaskDetailPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-[9px] font-black uppercase tracking-[0.2em] text-foreground/40 mb-3 flex items-center gap-2">
+                                    <label className="block text-[9px] font-black uppercase tracking-[0.2em] text-text-subtle mb-3 flex items-center gap-2">
                                         <Clock size={12} className="text-brand-accent" /> Task Type
                                     </label>
                                     <div className="text-sm font-bold text-foreground bg-background border border-card-border rounded-xl px-4 py-2 inline-block">
@@ -211,7 +211,7 @@ export default function TaskDetailPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-[9px] font-black uppercase tracking-[0.2em] text-foreground/40 mb-3 flex items-center gap-2">
+                                    <label className="block text-[9px] font-black uppercase tracking-[0.2em] text-text-subtle mb-3 flex items-center gap-2">
                                         <User size={12} className="text-brand-accent" /> Assignee
                                     </label>
                                     <div className="flex items-center gap-3 bg-background border border-card-border rounded-2xl p-3">
@@ -220,13 +220,13 @@ export default function TaskDetailPage() {
                                         </div>
                                         <div className="flex-1">
                                             <p className="text-xs font-black text-foreground uppercase tracking-tight">{task.assignee || 'Unassigned'}</p>
-                                            <p className="text-[9px] font-bold text-foreground/30 uppercase">Team Member</p>
+                                            <p className="text-[9px] font-bold text-text-subtle uppercase">Team Member</p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-[9px] font-black uppercase tracking-[0.2em] text-foreground/40 mb-3 flex items-center gap-2">
+                                    <label className="block text-[9px] font-black uppercase tracking-[0.2em] text-text-subtle mb-3 flex items-center gap-2">
                                         <Calendar size={12} className="text-brand-accent" /> Due Date
                                     </label>
                                     <div className="text-sm font-bold text-foreground">
@@ -238,18 +238,18 @@ export default function TaskDetailPage() {
                             {/* Additional Metadata */}
                             <div className="pt-6 border-t border-card-border flex flex-col gap-3">
                                 <div className="flex justify-between items-center text-[10px]">
-                                    <span className="font-bold text-foreground/30 uppercase tracking-widest">Task ID</span>
+                                    <span className="font-bold text-text-subtle uppercase tracking-widest">Task ID</span>
                                     <span className="font-mono text-brand-accent">{task.id}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-[10px]">
-                                    <span className="font-bold text-foreground/30 uppercase tracking-widest">Created</span>
+                                    <span className="font-bold text-text-subtle uppercase tracking-widest">Created</span>
                                     <span className="text-foreground font-bold">{task.createdAt ? format(new Date(task.createdAt), 'MMM d, yyyy') : '-'}</span>
                                 </div>
                             </div>
                         </div>
 
                         {/* Quick Actions */}
-                        <div className="bg-brand-accent rounded-3xl p-6 text-background shadow-2xl shadow-brand-accent/20 flex flex-col items-center text-center group cursor-pointer hover:scale-[1.02] transition-all">
+                        <div className="bg-primary rounded-3xl p-6 text-primary-foreground shadow-2xl flex flex-col items-center text-center group cursor-pointer hover:scale-[1.02] transition-all">
                             <div className="w-12 h-12 rounded-2xl bg-background/10 flex items-center justify-center mb-3 group-hover:bg-background/20 transition-colors">
                                 <Flag size={24} />
                             </div>

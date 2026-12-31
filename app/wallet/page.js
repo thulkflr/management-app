@@ -21,8 +21,8 @@ const getEmptyForm = () => ({
 });
 
 const TYPE_CONFIG = {
-    income:   { label: 'Income',   color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20', dot: 'bg-emerald-400' },
-    expense:  { label: 'Expense',  color: 'text-red-400    bg-red-400/10    border-red-400/20',    dot: 'bg-red-400'    },
+    income:   { label: 'Income',   color: 'text-success bg-success/10 border-success/20', dot: 'bg-success' },
+    expense:  { label: 'Expense',  color: 'text-danger    bg-danger/10    border-danger/20',    dot: 'bg-danger'    },
     capital:  { label: 'Capital',  color: 'text-brand-accent bg-brand-accent/10 border-brand-accent/20', dot: 'bg-brand-accent' },
 };
 
@@ -31,13 +31,13 @@ function TxFormFields({ formData, setFormData, members }) {
         <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Description</label>
+                    <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Description</label>
                     <input required type="text" placeholder="e.g. Wedding Shoot Payment"
                         value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
                         className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none transition text-sm font-bold" />
                 </div>
                 <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Contributor</label>
+                    <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Contributor</label>
                     <Dropdown
                         value={formData.memberId}
                         onChange={value => setFormData(p => ({ ...p, memberId: value }))}
@@ -48,13 +48,13 @@ function TxFormFields({ formData, setFormData, members }) {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Amount ($)</label>
+                    <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Amount ($)</label>
                     <input required type="number" min="0" step="0.01" placeholder="0.00"
                         value={formData.amount} onChange={e => setFormData(p => ({ ...p, amount: e.target.value }))}
                         className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none transition text-sm font-bold" />
                 </div>
                 <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Type</label>
+                    <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Type</label>
                     <Dropdown
                         value={formData.type}
                         onChange={value => setFormData(p => ({ ...p, type: value }))}
@@ -67,7 +67,7 @@ function TxFormFields({ formData, setFormData, members }) {
                     />
                 </div>
                 <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Date</label>
+                    <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Date</label>
                     <input required type="date" value={formData.date} onChange={e => setFormData(p => ({ ...p, date: e.target.value }))}
                         className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none transition text-sm font-bold" />
                 </div>
@@ -195,13 +195,13 @@ export default function Wallet() {
                             </span>
                             Studio <span className="text-brand-accent italic">Finance</span>
                         </h1>
-                        <p className="text-[10px] font-black text-foreground/30 uppercase tracking-widest mt-1 ml-12">
+                        <p className="text-[10px] font-black text-text-subtle uppercase tracking-widest mt-1 ml-12">
                             {data.transactions.length} transactions total
                         </p>
                     </div>
                     <button
                         onClick={() => { setShowForm(s => !s); setFormData(getEmptyForm()); setModalConfig({ isOpen: false, type: null, data: null }); }}
-                        className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand-accent text-background px-6 py-3 rounded-2xl font-black text-sm shadow-lg shadow-brand-accent/20 hover:scale-[1.02] active:scale-95 transition-all"
+                        className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-2xl font-black text-sm shadow-lg hover:scale-[1.02] active:scale-95 transition-all"
                     >
                         {showForm ? <X size={16} /> : <Plus size={16} />}
                         {showForm ? 'Cancel' : 'New Transaction'}
@@ -212,28 +212,28 @@ export default function Wallet() {
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     <div className="bg-card-bg p-4 rounded-2xl border border-card-border">
                         <div className="flex items-center gap-2 mb-2">
-                            <TrendingUp size={14} className="text-emerald-400" />
-                            <p className="text-[9px] font-black text-foreground/30 uppercase tracking-widest">Income</p>
+                            <TrendingUp size={14} className="text-success" />
+                            <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest">Income</p>
                         </div>
-                        <p className="text-xl font-black text-emerald-400">${totalIncome.toLocaleString()}</p>
+                        <p className="text-xl font-black text-success">${totalIncome.toLocaleString()}</p>
                     </div>
                     <div className="bg-card-bg p-4 rounded-2xl border border-card-border">
                         <div className="flex items-center gap-2 mb-2">
-                            <TrendingDown size={14} className="text-red-400" />
-                            <p className="text-[9px] font-black text-foreground/30 uppercase tracking-widest">Expenses</p>
+                            <TrendingDown size={14} className="text-danger" />
+                            <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest">Expenses</p>
                         </div>
-                        <p className="text-xl font-black text-red-400">${totalExpenses.toLocaleString()}</p>
+                        <p className="text-xl font-black text-danger">${totalExpenses.toLocaleString()}</p>
                     </div>
                     <div className="bg-card-bg p-4 rounded-2xl border border-card-border border-l-2 border-l-brand-accent">
                         <div className="flex items-center gap-2 mb-2">
                             <Landmark size={14} className="text-brand-accent" />
-                            <p className="text-[9px] font-black text-foreground/30 uppercase tracking-widest">Capital</p>
+                            <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest">Capital</p>
                         </div>
                         <p className="text-xl font-black text-brand-accent">${totalCapital.toLocaleString()}</p>
                     </div>
-                    <div className={`p-4 rounded-2xl ${netProfit >= 0 ? 'bg-emerald-500/15 border border-emerald-500/20' : 'bg-red-500/15 border border-red-500/20'}`}>
-                        <p className="text-[9px] font-black text-foreground/40 uppercase tracking-widest mb-2">Net Profit</p>
-                        <p className={`text-xl font-black ${netProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>${netProfit.toLocaleString()}</p>
+                    <div className={`p-4 rounded-2xl ${netProfit >= 0 ? 'bg-success/15 border border-success/20' : 'bg-danger/15 border border-danger/20'}`}>
+                        <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest mb-2">Net Profit</p>
+                        <p className={`text-xl font-black ${netProfit >= 0 ? 'text-success' : 'text-danger'}`}>${netProfit.toLocaleString()}</p>
                     </div>
                 </div>
 
@@ -243,7 +243,7 @@ export default function Wallet() {
                         <h2 className="text-base font-black text-foreground uppercase tracking-widest">New Transaction</h2>
                         <TxFormFields formData={formData} setFormData={setFormData} members={data.members} />
                         <button disabled={isSaving} type="submit"
-                            className="bg-foreground text-background p-4 rounded-2xl w-full font-black text-sm shadow-xl hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
+                            className="bg-primary text-primary-foreground p-4 rounded-2xl w-full font-black text-sm shadow-xl hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
                             {isSaving && <Loader size={16} />}
                             {isSaving ? 'Saving...' : 'Save Transaction'}
                         </button>
@@ -255,7 +255,7 @@ export default function Wallet() {
                     <div className="flex gap-2">
                         {/* Search input */}
                         <div className="relative flex-1">
-                            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/30 pointer-events-none" />
+                            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none" />
                             <input
                                 value={query}
                                 onChange={e => setQuery(e.target.value)}
@@ -263,7 +263,7 @@ export default function Wallet() {
                                 className="w-full pl-10 pr-4 py-3 rounded-2xl border border-card-border bg-card-bg focus:ring-2 focus:ring-brand-accent outline-none transition text-sm font-bold"
                             />
                             {query && (
-                                <button onClick={() => setQuery('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-foreground/30 hover:text-foreground/70 transition">
+                                <button onClick={() => setQuery('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-text-subtle hover:text-foreground transition">
                                     <X size={14} />
                                 </button>
                             )}
@@ -273,13 +273,13 @@ export default function Wallet() {
                         <button onClick={() => setShowFilters(s => !s)}
                             className={`relative flex items-center gap-2 px-4 py-3 rounded-2xl border font-black text-sm transition-all ${
                                 showFilters || hasFilters
-                                    ? 'bg-brand-accent text-background border-brand-accent shadow-lg shadow-brand-accent/20'
-                                    : 'border-card-border text-foreground/50 bg-card-bg hover:border-brand-accent/30'
+                                    ? 'bg-primary text-primary-foreground border-primary shadow-lg'
+                                    : 'border-card-border text-text-subtle bg-card-bg hover:border-brand-accent/30'
                             }`}>
                             <SlidersHorizontal size={15} />
                             <span className="hidden sm:inline">Filters</span>
                             {activeCount > 0 && (
-                                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${showFilters || hasFilters ? 'bg-black/20 text-black' : 'bg-brand-accent text-background'}`}>
+                                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${showFilters || hasFilters ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-primary text-primary-foreground'}`}>
                                     {activeCount}
                                 </span>
                             )}
@@ -288,7 +288,7 @@ export default function Wallet() {
                         {/* Clear all */}
                         {hasFilters && (
                             <button onClick={clearFilters}
-                                className="flex items-center gap-1.5 px-4 py-3 rounded-2xl border border-red-400/20 text-red-400 bg-red-400/5 font-black text-xs hover:bg-red-400/10 transition-all">
+                                className="flex items-center gap-1.5 px-4 py-3 rounded-2xl border border-danger/20 text-danger bg-danger/5 font-black text-xs hover:bg-danger/10 transition-all">
                                 <X size={13} /> Clear
                             </button>
                         )}
@@ -299,7 +299,7 @@ export default function Wallet() {
                         <div className="bg-card-bg rounded-3xl border border-card-border p-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
                             {/* Type pills */}
                             <div className="space-y-2">
-                                <p className="text-[10px] font-black text-foreground/30 uppercase tracking-widest">Type</p>
+                                <p className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Type</p>
                                 <div className="flex gap-2 flex-wrap">
                                     {[
                                         { key: 'all',     label: 'All'     },
@@ -310,12 +310,12 @@ export default function Wallet() {
                                         <button key={opt.key} onClick={() => setTypeFilter(opt.key)}
                                             className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border ${
                                                 typeFilter === opt.key
-                                                    ? 'bg-brand-accent text-background border-brand-accent'
-                                                    : 'border-card-border text-foreground/40 hover:border-brand-accent/30 hover:text-foreground/70'
+                                                    ? 'bg-primary text-primary-foreground border-primary'
+                                                    : 'border-card-border text-text-subtle hover:border-brand-accent/30 hover:text-foreground'
                                             }`}>
                                             {opt.key !== 'all' && (
                                                 <span className={`inline-block w-1.5 h-1.5 rounded-full mr-1.5 ${
-                                                    opt.key === 'income' ? 'bg-emerald-400' : opt.key === 'expense' ? 'bg-red-400' : 'bg-brand-accent'
+                                                    opt.key === 'income' ? 'bg-success' : opt.key === 'expense' ? 'bg-danger' : 'bg-brand-accent'
                                                 }`} />
                                             )}
                                             {opt.label}
@@ -327,7 +327,7 @@ export default function Wallet() {
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 {/* Member filter */}
                                 <div className="space-y-2">
-                                    <p className="text-[10px] font-black text-foreground/30 uppercase tracking-widest flex items-center gap-1.5">
+                                    <p className="text-[10px] font-black text-text-subtle uppercase tracking-widest flex items-center gap-1.5">
                                         <User2 size={11} /> Contributor
                                     </p>
                                     <Dropdown
@@ -344,7 +344,7 @@ export default function Wallet() {
 
                                 {/* Date from */}
                                 <div className="space-y-2">
-                                    <p className="text-[10px] font-black text-foreground/30 uppercase tracking-widest flex items-center gap-1.5">
+                                    <p className="text-[10px] font-black text-text-subtle uppercase tracking-widest flex items-center gap-1.5">
                                         <CalendarDays size={11} /> From
                                     </p>
                                     <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
@@ -353,7 +353,7 @@ export default function Wallet() {
 
                                 {/* Date to */}
                                 <div className="space-y-2">
-                                    <p className="text-[10px] font-black text-foreground/30 uppercase tracking-widest flex items-center gap-1.5">
+                                    <p className="text-[10px] font-black text-text-subtle uppercase tracking-widest flex items-center gap-1.5">
                                         <CalendarDays size={11} /> To
                                     </p>
                                     <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
@@ -366,17 +366,17 @@ export default function Wallet() {
                     {/* Filtered period summary */}
                     {hasFilters && filteredTransactions.length > 0 && (
                         <div className="flex flex-wrap gap-3 px-1">
-                            <div className="flex items-center gap-1.5 text-xs font-black text-foreground/40">
+                            <div className="flex items-center gap-1.5 text-xs font-black text-text-subtle">
                                 <span className="w-1.5 h-1.5 rounded-full bg-brand-accent" />
                                 {filteredTransactions.length} of {sortedTransactions.length} shown
                             </div>
-                            <div className="flex items-center gap-1.5 text-xs font-black text-emerald-400/70">
+                            <div className="flex items-center gap-1.5 text-xs font-black text-success">
                                 <TrendingUp size={11} /> ${filteredIncome.toLocaleString()}
                             </div>
-                            <div className="flex items-center gap-1.5 text-xs font-black text-red-400/70">
+                            <div className="flex items-center gap-1.5 text-xs font-black text-danger">
                                 <TrendingDown size={11} /> ${filteredExpenses.toLocaleString()}
                             </div>
-                            <div className={`flex items-center gap-1.5 text-xs font-black ${filteredProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                            <div className={`flex items-center gap-1.5 text-xs font-black ${filteredProfit >= 0 ? 'text-success' : 'text-danger'}`}>
                                 = ${filteredProfit.toLocaleString()}
                             </div>
                         </div>
@@ -385,11 +385,11 @@ export default function Wallet() {
 
                 {/* History header */}
                 <div className="flex items-center justify-between px-1">
-                    <h2 className="text-sm font-black text-foreground/50 uppercase tracking-widest">
+                    <h2 className="text-sm font-black text-text-subtle uppercase tracking-widest">
                         {hasFilters ? 'Filtered Results' : 'History'}
                     </h2>
                     {filteredTransactions.length > 0 && (
-                        <p className="text-[10px] font-black text-foreground/25 uppercase tracking-widest">
+                        <p className="text-[10px] font-black text-text-subtle uppercase tracking-widest">
                             {filteredTransactions.length} transaction{filteredTransactions.length !== 1 ? 's' : ''}
                         </p>
                     )}
@@ -397,11 +397,11 @@ export default function Wallet() {
 
                 {/* Empty filtered state */}
                 {filteredTransactions.length === 0 && (
-                    <div className="py-20 bg-card-bg rounded-3xl border border-card-border text-center text-foreground/30">
+                    <div className="py-20 bg-card-bg rounded-3xl border border-card-border text-center text-text-subtle">
                         <Search size={36} className="mx-auto mb-3 opacity-20" />
                         <p className="font-black uppercase tracking-widest text-sm">No results found</p>
                         {hasFilters && (
-                            <button onClick={clearFilters} className="mt-4 text-xs font-black text-brand-accent/60 hover:text-brand-accent transition underline underline-offset-2">
+                            <button onClick={clearFilters} className="mt-4 text-xs font-black text-brand-accent hover:text-brand-accent transition underline underline-offset-2">
                                 Clear all filters
                             </button>
                         )}
@@ -419,9 +419,9 @@ export default function Wallet() {
                                     <div className="flex justify-between items-start gap-3 mb-3">
                                         <div className="min-w-0 flex-1">
                                             <p className="font-black text-sm text-foreground truncate group-hover:text-brand-accent transition-colors">{tx.description}</p>
-                                            <p className="text-[9px] font-black text-foreground/25 uppercase tracking-widest mt-0.5">{tx.date}</p>
+                                            <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest mt-0.5">{tx.date}</p>
                                         </div>
-                                        <p className={`font-black text-base whitespace-nowrap ${tx.type === 'expense' ? 'text-red-400' : 'text-emerald-400'}`}>
+                                        <p className={`font-black text-base whitespace-nowrap ${tx.type === 'expense' ? 'text-danger' : 'text-success'}`}>
                                             {tx.type === 'expense' ? '-' : '+'}${Number(tx.amount).toLocaleString()}
                                         </p>
                                     </div>
@@ -429,7 +429,7 @@ export default function Wallet() {
                                         <div className="flex items-center gap-2">
                                             <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border ${tc.color}`}>{tc.label}</span>
                                             {member && (
-                                                <span className="text-[9px] font-black text-foreground/30 uppercase tracking-widest">{member.name}</span>
+                                                <span className="text-[9px] font-black text-text-subtle uppercase tracking-widest">{member.name}</span>
                                             )}
                                         </div>
                                         <ActionButtons onView={() => openView(tx)} onEdit={() => openEdit(tx)} onDelete={() => handleDelete(tx)} />
@@ -447,7 +447,7 @@ export default function Wallet() {
                             <thead className="bg-background/40 border-b border-card-border">
                                 <tr>
                                     {['Description', 'Contributor', 'Date', 'Type', 'Amount', ''].map((h, i) => (
-                                        <th key={i} className={`p-4 font-black text-foreground/30 uppercase tracking-widest text-[9px] ${i >= 4 ? 'text-right' : 'text-left'}`}>{h}</th>
+                                        <th key={i} className={`p-4 font-black text-text-subtle uppercase tracking-widest text-[9px] ${i >= 4 ? 'text-right' : 'text-left'}`}>{h}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -458,19 +458,19 @@ export default function Wallet() {
                                     return (
                                         <tr key={tx.id} className="hover:bg-background/40 transition-colors group">
                                             <td className="p-4 font-bold text-foreground group-hover:text-brand-accent transition-colors max-w-[220px] truncate">{tx.description}</td>
-                                            <td className="p-4 text-foreground/40 font-medium text-xs">{member ? member.name : <span className="text-foreground/20 italic">General</span>}</td>
-                                            <td className="p-4 text-foreground/30 font-mono text-[11px]">{tx.date}</td>
+                                            <td className="p-4 text-text-subtle font-medium text-xs">{member ? member.name : <span className="text-text-subtle italic">General</span>}</td>
+                                            <td className="p-4 text-text-subtle font-mono text-[11px]">{tx.date}</td>
                                             <td className="p-4">
                                                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black tracking-widest uppercase border ${tc.color}`}>
                                                     <span className={`w-1 h-1 rounded-full ${tc.dot}`} />
                                                     {tc.label}
                                                 </span>
                                             </td>
-                                            <td className={`p-4 text-right font-black ${tx.type === 'expense' ? 'text-red-400' : 'text-emerald-400'}`}>
+                                            <td className={`p-4 text-right font-black ${tx.type === 'expense' ? 'text-danger' : 'text-success'}`}>
                                                 {tx.type === 'expense' ? '-' : '+'}${Number(tx.amount).toLocaleString()}
                                             </td>
                                             <td className="p-4 text-right">
-                                                <div className="flex justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <div className="flex justify-end">
                                                     <ActionButtons onView={() => openView(tx)} onEdit={() => openEdit(tx)} onDelete={() => handleDelete(tx)} />
                                                 </div>
                                             </td>
@@ -486,7 +486,7 @@ export default function Wallet() {
                 {totalPages > 1 && (
                     <div className="flex items-center justify-between px-1">
                         <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}
-                            className="px-5 py-2.5 rounded-xl border border-card-border text-xs font-black text-foreground/50 hover:bg-card-bg transition disabled:opacity-30 disabled:cursor-not-allowed">
+                            className="px-5 py-2.5 rounded-xl border border-card-border text-xs font-black text-text-subtle hover:bg-card-bg transition disabled:opacity-30 disabled:cursor-not-allowed">
                             ← Prev
                         </button>
                         <div className="flex items-center gap-1">
@@ -494,15 +494,15 @@ export default function Wallet() {
                                 const page = i + 1;
                                 return (
                                     <button key={page} onClick={() => setCurrentPage(page)}
-                                        className={`w-8 h-8 rounded-lg text-xs font-black transition-all ${currentPage === page ? 'bg-brand-accent text-background' : 'text-foreground/30 hover:text-foreground/70'}`}>
+                                        className={`w-8 h-8 rounded-lg text-xs font-black transition-all ${currentPage === page ? 'bg-primary text-primary-foreground' : 'text-text-subtle hover:text-foreground'}`}>
                                         {page}
                                     </button>
                                 );
                             })}
-                            {totalPages > 7 && <span className="text-foreground/20 text-xs px-1">…{totalPages}</span>}
+                            {totalPages > 7 && <span className="text-text-subtle text-xs px-1">…{totalPages}</span>}
                         </div>
                         <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}
-                            className="px-5 py-2.5 rounded-xl border border-card-border text-xs font-black text-foreground/50 hover:bg-card-bg transition disabled:opacity-30 disabled:cursor-not-allowed">
+                            className="px-5 py-2.5 rounded-xl border border-card-border text-xs font-black text-text-subtle hover:bg-card-bg transition disabled:opacity-30 disabled:cursor-not-allowed">
                             Next →
                         </button>
                     </div>
@@ -525,7 +525,7 @@ export default function Wallet() {
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <TxFormFields formData={formData} setFormData={setFormData} members={data.members} />
                         <button disabled={isSaving} type="submit"
-                            className="bg-brand-accent text-background p-4 rounded-2xl w-full font-black shadow-lg hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
+                            className="bg-primary text-primary-foreground p-4 rounded-2xl w-full font-black shadow-lg hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
                             {isSaving && <Loader size={16} />}
                             {isSaving ? 'Updating...' : 'Update Transaction'}
                         </button>
@@ -542,18 +542,18 @@ export default function Wallet() {
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="bg-foreground/3 p-4 rounded-2xl border border-card-border">
-                                    <p className="text-[9px] font-black text-foreground/30 uppercase tracking-widest mb-1">Amount</p>
-                                    <p className={`text-2xl font-black ${tx.type === 'expense' ? 'text-red-400' : 'text-emerald-400'}`}>
+                                    <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest mb-1">Amount</p>
+                                    <p className={`text-2xl font-black ${tx.type === 'expense' ? 'text-danger' : 'text-success'}`}>
                                         {tx.type === 'expense' ? '-' : '+'}${Number(tx.amount).toLocaleString()}
                                     </p>
                                 </div>
                                 <div className="bg-foreground/3 p-4 rounded-2xl border border-card-border">
-                                    <p className="text-[9px] font-black text-foreground/30 uppercase tracking-widest mb-1">Date</p>
+                                    <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest mb-1">Date</p>
                                     <p className="text-xl font-black text-foreground">{tx.date}</p>
                                 </div>
                             </div>
                             <div className="bg-foreground/3 p-4 rounded-2xl border border-card-border">
-                                <p className="text-[9px] font-black text-foreground/30 uppercase tracking-widest mb-1">Contributor</p>
+                                <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest mb-1">Contributor</p>
                                 <p className="text-base font-black text-brand-accent">{member?.name || 'General'}</p>
                             </div>
                         </div>

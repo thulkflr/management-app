@@ -61,6 +61,8 @@ export default function SnakeGame() {
     // Keyboard Listeners
     useEffect(() => {
         const handleKeyDown = (e) => {
+            // Leave typing alone, e.g. in the Ctrl+K search over this page.
+            if (e.target.closest?.('input, textarea, [role="dialog"]')) return;
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
                 e.preventDefault(); // Prevent page scrolling
             }

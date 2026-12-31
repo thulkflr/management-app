@@ -51,7 +51,7 @@ export default function KanbanColumn({ column, tasks, onAddTask, onTaskClick }) 
                                 </Draggable>
                             ))
                         ) : (
-                            <div className="h-24 border-2 border-dashed border-slate-200 rounded-2xl flex items-center justify-center text-slate-400 text-[10px] font-bold uppercase tracking-widest">
+                            <div className="h-24 border-2 border-dashed border-card-border rounded-2xl flex items-center justify-center text-text-subtle text-[10px] font-bold uppercase tracking-widest">
                                 Empty Column
                             </div>
                         )}

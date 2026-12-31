@@ -239,21 +239,21 @@ export default function ChecklistPage() {
                             </span>
                             Shot <span className="text-brand-accent italic">Checklist</span>
                         </h1>
-                        <p className="text-[10px] font-black text-foreground/30 uppercase tracking-widest mt-1 ml-12">
+                        <p className="text-[10px] font-black text-text-subtle uppercase tracking-widest mt-1 ml-12">
                             {globalPacked}/{globalTotal} packed · {globalPct}%
                         </p>
                     </div>
                     <div className="flex gap-2 flex-wrap">
                         <button onClick={() => markAll(false)} disabled={isSaving || globalTotal === 0}
-                            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-card-border font-black text-xs text-foreground/50 hover:border-brand-accent/30 hover:text-foreground/80 transition disabled:opacity-40">
+                            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-card-border font-black text-xs text-text-subtle hover:border-brand-accent/30 hover:text-foreground transition disabled:opacity-40">
                             <RefreshCcw size={13} /> Reset
                         </button>
                         <button onClick={() => markAll(true)} disabled={isSaving || globalTotal === 0}
-                            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-card-border font-black text-xs text-foreground/50 hover:border-emerald-500/40 hover:text-emerald-500 transition disabled:opacity-40">
+                            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-card-border font-black text-xs text-text-subtle hover:border-success/40 hover:text-success transition disabled:opacity-40">
                             <CheckCircle2 size={13} /> Mark All
                         </button>
                         <button onClick={() => setShowNewSectionInput(s => !s)}
-                            className="flex items-center gap-1.5 bg-brand-accent text-background px-5 py-2.5 rounded-xl font-black text-xs shadow-lg shadow-brand-accent/20 hover:scale-[1.02] active:scale-95 transition-all">
+                            className="flex items-center gap-1.5 bg-primary text-primary-foreground px-5 py-2.5 rounded-xl font-black text-xs shadow-lg hover:scale-[1.02] active:scale-95 transition-all">
                             {showNewSectionInput ? <X size={13} /> : <FolderPlus size={13} />}
                             {showNewSectionInput ? 'Cancel' : 'Add Section'}
                         </button>
@@ -264,7 +264,7 @@ export default function ChecklistPage() {
                 {globalTotal > 0 && (
                     <div className="bg-card-bg rounded-2xl border border-card-border p-4">
                         <div className="flex justify-between items-center mb-2">
-                            <p className="text-[10px] font-black text-foreground/30 uppercase tracking-widest">Overall Progress</p>
+                            <p className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Overall Progress</p>
                             <p className="text-xs font-black text-brand-accent">{globalPct}%</p>
                         </div>
                         <div className="h-2 rounded-full bg-background border border-card-border overflow-hidden">
@@ -280,7 +280,7 @@ export default function ChecklistPage() {
                         <input autoFocus type="text" placeholder="Section name, e.g. Camera Gear"
                             value={newSectionInput} onChange={e => setNewSectionInput(e.target.value)}
                             className="flex-1 rounded-2xl border border-brand-accent/30 px-4 py-3 bg-background focus:ring-2 focus:ring-brand-accent outline-none text-sm font-bold" />
-                        <button type="submit" className="bg-brand-accent text-background px-5 py-3 rounded-2xl font-black text-sm hover:opacity-90 active:scale-95 transition">
+                        <button type="submit" className="bg-primary text-primary-foreground px-5 py-3 rounded-2xl font-black text-sm hover:opacity-90 active:scale-95 transition">
                             Create
                         </button>
                     </form>
@@ -288,12 +288,12 @@ export default function ChecklistPage() {
 
                 {/* Empty state (no sections at all) */}
                 {allSectionNames.length === 0 && (
-                    <div className="py-28 bg-card-bg rounded-3xl border border-dashed border-card-border text-center text-foreground/30">
+                    <div className="py-28 bg-card-bg rounded-3xl border border-dashed border-card-border text-center text-text-subtle">
                         <ListChecks size={40} className="mx-auto mb-3 opacity-20" />
                         <p className="font-black uppercase tracking-widest text-sm">No sections yet</p>
                         <p className="text-xs mt-1 font-medium">Create a section to start adding checklist items.</p>
                         <button onClick={() => setShowNewSectionInput(true)}
-                            className="mt-5 inline-flex items-center gap-2 bg-brand-accent text-background px-6 py-2.5 rounded-2xl font-black text-xs shadow-lg shadow-brand-accent/20 hover:scale-[1.02] active:scale-95 transition-all">
+                            className="mt-5 inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2.5 rounded-2xl font-black text-xs shadow-lg hover:scale-[1.02] active:scale-95 transition-all">
                             <FolderPlus size={14} /> Add First Section
                         </button>
                     </div>
@@ -313,7 +313,7 @@ export default function ChecklistPage() {
                             {/* Section header */}
                             <div className="flex items-center gap-3 p-4 border-b border-card-border/50">
                                 <button type="button" onClick={() => toggleCollapse(section)}
-                                    className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-foreground/40 hover:text-brand-accent hover:bg-brand-accent/10 transition">
+                                    className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-text-subtle hover:text-brand-accent hover:bg-brand-accent/10 transition">
                                     {isCollapsed ? <ChevronRight size={15} /> : <ChevronDown size={15} />}
                                 </button>
 
@@ -323,11 +323,11 @@ export default function ChecklistPage() {
                                             onChange={e => setRenameValue(e.target.value)}
                                             className="flex-1 rounded-xl border border-brand-accent/30 px-3 py-1.5 bg-background focus:ring-2 focus:ring-brand-accent outline-none text-sm font-bold"
                                             onKeyDown={e => e.key === 'Escape' && setRenamingSection(null)} />
-                                        <button type="submit" className="w-7 h-7 rounded-lg bg-brand-accent text-background flex items-center justify-center hover:opacity-90 transition">
+                                        <button type="submit" className="w-7 h-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center hover:opacity-90 transition">
                                             <Check size={13} />
                                         </button>
                                         <button type="button" onClick={() => setRenamingSection(null)}
-                                            className="w-7 h-7 rounded-lg border border-card-border text-foreground/40 flex items-center justify-center hover:text-foreground transition">
+                                            className="w-7 h-7 rounded-lg border border-card-border text-text-subtle flex items-center justify-center hover:text-foreground transition">
                                             <X size={13} />
                                         </button>
                                     </form>
@@ -336,13 +336,13 @@ export default function ChecklistPage() {
                                         <h2 className="font-black text-sm text-foreground uppercase tracking-wider truncate">{section}</h2>
                                         {total > 0 && (
                                             <span className={`text-[9px] font-black px-2 py-0.5 rounded border ${
-                                                pct === 100 ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                                                    : 'bg-brand-accent/8 text-brand-accent/60 border-brand-accent/15'}`}>
+                                                pct === 100 ? 'bg-success/10 text-success border-success/20'
+                                                    : 'bg-brand-accent/8 text-brand-accent border-brand-accent/15'}`}>
                                                 {packed}/{total}
                                             </span>
                                         )}
                                         {total === 0 && (
-                                            <span className="text-[9px] font-black px-2 py-0.5 rounded border border-card-border text-foreground/20">
+                                            <span className="text-[9px] font-black px-2 py-0.5 rounded border border-card-border text-text-subtle">
                                                 Empty
                                             </span>
                                         )}
@@ -352,11 +352,11 @@ export default function ChecklistPage() {
                                 {!isRenaming && (
                                     <div className="flex items-center gap-1 flex-shrink-0">
                                         <button onClick={() => startRename(section)}
-                                            className="w-7 h-7 rounded-lg flex items-center justify-center text-foreground/30 hover:text-brand-accent hover:bg-brand-accent/10 transition">
+                                            className="w-7 h-7 rounded-lg flex items-center justify-center text-text-subtle hover:text-brand-accent hover:bg-brand-accent/10 transition">
                                             <Pencil size={13} />
                                         </button>
                                         <button onClick={() => deleteSection(section)} disabled={isSaving}
-                                            className="w-7 h-7 rounded-lg flex items-center justify-center text-foreground/30 hover:text-red-400 hover:bg-red-400/10 transition disabled:opacity-30">
+                                            className="w-7 h-7 rounded-lg flex items-center justify-center text-text-subtle hover:text-danger hover:bg-danger/10 transition disabled:opacity-30">
                                             <Trash2 size={13} />
                                         </button>
                                     </div>
@@ -379,7 +379,7 @@ export default function ChecklistPage() {
 
                                     {/* Items */}
                                     {items.length === 0 ? (
-                                        <p className="text-xs text-foreground/25 font-medium text-center py-3 italic">
+                                        <p className="text-xs text-text-subtle font-medium text-center py-3 italic">
                                             No items yet — add your first item below.
                                         </p>
                                     ) : (
@@ -391,27 +391,27 @@ export default function ChecklistPage() {
                                                 })
                                                 .map(item => (
                                                     <div key={item.id}
-                                                        className={`flex items-center gap-3 p-3 rounded-2xl border transition-all ${item.isPacked ? 'border-emerald-500/15 bg-emerald-500/3' : 'border-card-border hover:border-brand-accent/20'}`}>
+                                                        className={`flex items-center gap-3 p-3 rounded-2xl border transition-all ${item.isPacked ? 'border-success/15 bg-success/3' : 'border-card-border hover:border-brand-accent/20'}`}>
                                                         <button type="button" onClick={() => togglePacked(item)}
                                                             className="flex-shrink-0 w-8 h-8 rounded-xl border border-card-border bg-background flex items-center justify-center hover:scale-105 active:scale-95 transition">
                                                             {item.isPacked
-                                                                ? <CheckCircle2 size={17} className="text-emerald-500" />
-                                                                : <Circle size={17} className="text-foreground/20" />}
+                                                                ? <CheckCircle2 size={17} className="text-success" />
+                                                                : <Circle size={17} className="text-text-subtle" />}
                                                         </button>
 
                                                         <div className="flex-1 min-w-0">
-                                                            <p className={`font-black text-sm truncate ${item.isPacked ? 'line-through text-foreground/35' : 'text-foreground'}`}>
+                                                            <p className={`font-black text-sm truncate ${item.isPacked ? 'line-through text-text-subtle' : 'text-foreground'}`}>
                                                                 {item.name}
                                                             </p>
                                                             {(item.quantity > 1 || item.notes) && (
                                                                 <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                                                                     {item.quantity > 1 && (
-                                                                        <span className="text-[9px] font-black uppercase tracking-widest text-foreground/30 bg-foreground/4 px-1.5 py-0.5 rounded border border-card-border">
+                                                                        <span className="text-[9px] font-black uppercase tracking-widest text-text-subtle bg-foreground/4 px-1.5 py-0.5 rounded border border-card-border">
                                                                             ×{item.quantity}
                                                                         </span>
                                                                     )}
                                                                     {item.notes && (
-                                                                        <span className="text-[10px] text-foreground/30 font-medium truncate italic">
+                                                                        <span className="text-[10px] text-text-subtle font-medium truncate italic">
                                                                             {item.notes}
                                                                         </span>
                                                                     )}
@@ -442,19 +442,19 @@ export default function ChecklistPage() {
                                                 className="block w-full rounded-xl border border-card-border px-3 py-2 bg-background focus:ring-2 focus:ring-brand-accent outline-none text-sm font-bold" />
                                             <div className="flex gap-2">
                                                 <button type="submit" disabled={isSaving}
-                                                    className="flex-1 bg-brand-accent text-background py-2 rounded-xl font-black text-xs shadow-md hover:opacity-90 active:scale-95 transition disabled:opacity-50 flex items-center justify-center gap-1">
+                                                    className="flex-1 bg-primary text-primary-foreground py-2 rounded-xl font-black text-xs shadow-md hover:opacity-90 active:scale-95 transition disabled:opacity-50 flex items-center justify-center gap-1">
                                                     {isSaving ? <Loader size={14} /> : <Plus size={14} />}
                                                     {isSaving ? 'Adding...' : 'Add'}
                                                 </button>
                                                 <button type="button" onClick={() => { setAddItemSection(null); setAddItemForm({ name: '', quantity: 1, notes: '' }); }}
-                                                    className="px-4 py-2 rounded-xl border border-card-border text-foreground/40 font-black text-xs hover:border-foreground/30 transition">
+                                                    className="px-4 py-2 rounded-xl border border-card-border text-text-subtle font-black text-xs hover:border-foreground/30 transition">
                                                     Cancel
                                                 </button>
                                             </div>
                                         </form>
                                     ) : (
                                         <button onClick={() => { setAddItemSection(section); setAddItemForm({ name: '', quantity: 1, notes: '' }); }}
-                                            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl border border-dashed border-card-border text-foreground/25 font-black text-xs uppercase tracking-wider hover:border-brand-accent/30 hover:text-brand-accent/60 transition">
+                                            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl border border-dashed border-card-border text-text-subtle font-black text-xs uppercase tracking-wider hover:border-brand-accent/30 hover:text-brand-accent transition">
                                             <Plus size={13} /> Add Item
                                         </button>
                                     )}
@@ -467,7 +467,7 @@ export default function ChecklistPage() {
                 {/* "Add another section" shortcut at bottom */}
                 {allSectionNames.length > 0 && !showNewSectionInput && (
                     <button onClick={() => setShowNewSectionInput(true)}
-                        className="w-full flex items-center justify-center gap-2 py-3 rounded-3xl border border-dashed border-card-border text-foreground/20 font-black text-xs uppercase tracking-wider hover:border-brand-accent/30 hover:text-brand-accent/50 transition">
+                        className="w-full flex items-center justify-center gap-2 py-3 rounded-3xl border border-dashed border-card-border text-text-subtle font-black text-xs uppercase tracking-wider hover:border-brand-accent/30 hover:text-brand-accent transition">
                         <FolderPlus size={14} /> Add Section
                     </button>
                 )}
@@ -489,29 +489,29 @@ export default function ChecklistPage() {
                 {modalConfig.type === 'edit' ? (
                     <form onSubmit={handleEditSubmit} className="space-y-4">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Item Name</label>
+                            <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Item Name</label>
                             <input required type="text" value={editForm.name} onChange={e => setEditForm(p => ({ ...p, name: e.target.value }))}
                                 className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none text-sm font-bold" />
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Section</label>
+                                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Section</label>
                                 <input type="text" value={editForm.category} onChange={e => setEditForm(p => ({ ...p, category: e.target.value }))}
                                     className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none text-sm font-bold" />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Quantity</label>
+                                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Quantity</label>
                                 <input type="number" min="1" step="1" value={editForm.quantity} onChange={e => setEditForm(p => ({ ...p, quantity: e.target.value }))}
                                     className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none text-sm font-bold" />
                             </div>
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Notes</label>
+                            <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Notes</label>
                             <input type="text" value={editForm.notes} onChange={e => setEditForm(p => ({ ...p, notes: e.target.value }))}
                                 className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none text-sm font-bold" />
                         </div>
                         <button disabled={isSaving} type="submit"
-                            className="bg-brand-accent text-background p-4 rounded-2xl w-full font-black shadow-lg hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
+                            className="bg-primary text-primary-foreground p-4 rounded-2xl w-full font-black shadow-lg hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
                             {isSaving && <Loader size={16} />}
                             {isSaving ? 'Updating...' : 'Update Item'}
                         </button>
@@ -526,21 +526,21 @@ export default function ChecklistPage() {
                                     <h3 className="text-xl font-black text-foreground">{item.name}</h3>
                                     <div className="flex flex-wrap gap-2">
                                         <span className="px-2.5 py-1 bg-brand-accent/10 text-brand-accent text-[10px] font-black uppercase tracking-widest rounded-full border border-brand-accent/15 italic">{item.category || 'Other'}</span>
-                                        <span className="px-2.5 py-1 bg-foreground/5 text-foreground/40 text-[10px] font-black uppercase tracking-widest rounded-full border border-card-border">Qty: {item.quantity || 1}</span>
-                                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${packed ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-foreground/5 text-foreground/40 border-card-border'}`}>
+                                        <span className="px-2.5 py-1 bg-foreground/5 text-text-subtle text-[10px] font-black uppercase tracking-widest rounded-full border border-card-border">Qty: {item.quantity || 1}</span>
+                                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${packed ? 'bg-success/10 text-success border-success/20' : 'bg-foreground/5 text-text-subtle border-card-border'}`}>
                                             {packed ? 'Packed' : 'Not Packed'}
                                         </span>
                                     </div>
                                 </div>
                                 <button type="button" onClick={() => togglePacked(item)}
-                                    className="px-4 py-2 rounded-2xl font-black text-xs border border-card-border bg-background hover:border-brand-accent/30 transition text-foreground/50">
+                                    className="px-4 py-2 rounded-2xl font-black text-xs border border-card-border bg-background hover:border-brand-accent/30 transition text-text-subtle">
                                     Toggle
                                 </button>
                             </div>
                             {item.notes && (
                                 <div>
-                                    <p className="text-[10px] font-black text-foreground/30 uppercase tracking-widest mb-2">Notes</p>
-                                    <p className="text-sm font-medium text-foreground/60 bg-foreground/4 p-4 rounded-2xl border border-card-border">{item.notes}</p>
+                                    <p className="text-[10px] font-black text-text-subtle uppercase tracking-widest mb-2">Notes</p>
+                                    <p className="text-sm font-medium text-text-muted bg-foreground/4 p-4 rounded-2xl border border-card-border">{item.notes}</p>
                                 </div>
                             )}
                         </div>

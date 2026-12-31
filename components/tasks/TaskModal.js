@@ -91,7 +91,7 @@ export default function TaskModal({ task, onClose }) {
     return (
         <>
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-6">
-            <div className="absolute inset-0 bg-black/72 backdrop-blur-xl animate-in fade-in duration-200" onClick={onClose} />
+            <div className="absolute inset-0 bg-overlay animate-in fade-in duration-200" onClick={onClose} />
             
             <div className="relative bg-card-bg/95 backdrop-blur-2xl w-full max-w-5xl max-h-[92dvh] sm:max-h-[88vh] rounded-t-[2rem] sm:rounded-[28px] shadow-[0_32px_110px_rgba(0,0,0,0.62)] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 slide-in-from-bottom-3 duration-300 border border-foreground/10">
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-foreground/8 to-transparent" />
@@ -110,14 +110,14 @@ export default function TaskModal({ task, onClose }) {
                         {!isNew && (
                             <button 
                                 onClick={handleDelete}
-                                className="p-2 text-foreground/40 hover:text-red-400 hover:bg-red-400/10 rounded-xl border border-transparent hover:border-red-400/20 transition-all"
+                                className="p-2 text-text-subtle hover:text-danger hover:bg-danger/10 rounded-xl border border-transparent hover:border-danger/20 transition-all"
                             >
                                 <Trash2 size={20} />
                             </button>
                         )}
                         <button 
                             onClick={onClose}
-                            className="p-2 text-foreground/45 hover:text-foreground hover:bg-foreground/8 rounded-xl border border-transparent hover:border-foreground/10 transition-all"
+                            className="p-2 text-text-subtle hover:text-foreground hover:bg-foreground/8 rounded-xl border border-transparent hover:border-foreground/10 transition-all"
                         >
                             <X size={20} />
                         </button>
@@ -140,8 +140,8 @@ export default function TaskModal({ task, onClose }) {
                                         onClick={() => setActiveTab(tab.id)}
                                         className={`px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${
                                             activeTab === tab.id 
-                                            ? 'bg-brand-accent text-background shadow-lg shadow-brand-accent/20' 
-                                            : 'text-foreground/45 hover:text-foreground hover:bg-foreground/5'
+                                            ? 'bg-primary text-primary-foreground shadow-lg' 
+                                            : 'text-text-subtle hover:text-foreground hover:bg-foreground/5'
                                         }`}
                                     >
                                         {tab.label}
@@ -158,19 +158,19 @@ export default function TaskModal({ task, onClose }) {
                         {activeTab === 'details' && (
                             <form id="task-form" onSubmit={handleSubmit} className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
                                 <div>
-                                    <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-foreground/45 mb-2 ml-1">Task Title</label>
+                                    <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-text-subtle mb-2 ml-1">Task Title</label>
                                     <input 
                                         required
                                         type="text" 
                                         value={formData.title}
                                         onChange={(e) => setFormData({...formData, title: e.target.value})}
                                         placeholder="What needs to be done?"
-                                        className="w-full text-xl md:text-2xl font-black text-foreground placeholder:text-foreground/25 bg-foreground/[0.035] border border-foreground/8 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-accent/20 focus:border-brand-accent/50 transition"
+                                        className="w-full text-xl md:text-2xl font-black text-foreground placeholder:text-text-subtle bg-foreground/[0.035] border border-foreground/8 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-accent/20 focus:border-brand-accent/50 transition"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-foreground/45 mb-2 ml-1 flex items-center gap-2">
+                                    <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-text-subtle mb-2 ml-1 flex items-center gap-2">
                                         <AlignLeft size={12} /> Description
                                     </label>
                                     <textarea 
@@ -178,7 +178,7 @@ export default function TaskModal({ task, onClose }) {
                                         value={formData.description}
                                         onChange={(e) => setFormData({...formData, description: e.target.value})}
                                         placeholder="Add more details about this task..."
-                                        className="w-full bg-foreground/[0.035] border border-foreground/10 rounded-2xl p-4 text-sm font-medium text-foreground placeholder:text-foreground/25 focus:outline-none focus:ring-2 focus:ring-brand-accent/20 focus:border-brand-accent/50 transition-all resize-none"
+                                        className="w-full bg-foreground/[0.035] border border-foreground/10 rounded-2xl p-4 text-sm font-medium text-foreground placeholder:text-text-subtle focus:outline-none focus:ring-2 focus:ring-brand-accent/20 focus:border-brand-accent/50 transition-all resize-none"
                                     />
                                 </div>
                             </form>
@@ -212,7 +212,7 @@ export default function TaskModal({ task, onClose }) {
                     {/* Sidebar Area */}
                     <div className="w-full md:w-80 bg-foreground/[0.025] p-5 md:p-8 space-y-6 md:space-y-8 border-t md:border-t-0 border-foreground/8">
                         <div>
-                            <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-foreground/45 mb-3 flex items-center gap-2">
+                            <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-text-subtle mb-3 flex items-center gap-2">
                                 <Tag size={12} /> Status
                             </label>
                             <Dropdown
@@ -225,7 +225,7 @@ export default function TaskModal({ task, onClose }) {
 
                         <div className="grid grid-cols-1 gap-5 md:gap-6">
                             <div>
-                                <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-foreground/45 mb-3 flex items-center gap-2">
+                                <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-text-subtle mb-3 flex items-center gap-2">
                                     <Clock size={12} /> Task Type
                                 </label>
                                 <Dropdown
@@ -237,7 +237,7 @@ export default function TaskModal({ task, onClose }) {
                             </div>
 
                             <div>
-                                <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-foreground/45 mb-3 flex items-center gap-2">
+                                <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-text-subtle mb-3 flex items-center gap-2">
                                     <Flag size={12} /> Priority
                                 </label>
                                 <Dropdown
@@ -249,7 +249,7 @@ export default function TaskModal({ task, onClose }) {
                             </div>
 
                             <div>
-                                <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-foreground/45 mb-3 flex items-center gap-2">
+                                <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-text-subtle mb-3 flex items-center gap-2">
                                     <User size={12} /> Assignee
                                 </label>
                                 <Dropdown
@@ -261,7 +261,7 @@ export default function TaskModal({ task, onClose }) {
                             </div>
 
                             <div>
-                                <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-foreground/45 mb-3 flex items-center gap-2">
+                                <label className="block text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-text-subtle mb-3 flex items-center gap-2">
                                     <Calendar size={12} /> Due Date
                                 </label>
                                 <input 
@@ -275,7 +275,7 @@ export default function TaskModal({ task, onClose }) {
 
                         {!isNew && (
                             <div className="pt-4 border-t border-foreground/10">
-                                <p className="text-[9px] md:text-[10px] text-foreground/45 font-bold uppercase tracking-widest mb-1">Created At</p>
+                                <p className="text-[9px] md:text-[10px] text-text-subtle font-bold uppercase tracking-widest mb-1">Created At</p>
                                 <p className="text-xs text-foreground font-bold">{task.createdAt ? format(new Date(task.createdAt), 'PPP p') : '-'}</p>
                             </div>
                         )}
@@ -286,7 +286,7 @@ export default function TaskModal({ task, onClose }) {
                 <div className="relative z-10 p-4 md:p-6 border-t border-foreground/10 bg-foreground/[0.025] flex justify-end gap-3">
                     <button 
                         onClick={onClose}
-                        className="px-6 py-2.5 md:py-3 rounded-2xl font-black text-[10px] md:text-xs uppercase tracking-widest text-foreground/50 hover:text-foreground bg-foreground/5 border border-foreground/8 hover:border-foreground/15 transition-all"
+                        className="px-6 py-2.5 md:py-3 rounded-2xl font-black text-[10px] md:text-xs uppercase tracking-widest text-text-subtle hover:text-foreground bg-foreground/5 border border-foreground/8 hover:border-foreground/15 transition-all"
                     >
                         Cancel
                     </button>
@@ -294,7 +294,7 @@ export default function TaskModal({ task, onClose }) {
                         type="button"
                         onClick={handleSubmit}
                         disabled={isSaving}
-                        className="flex items-center gap-2 bg-gradient-to-br from-brand-accent-bright to-brand-accent text-background px-6 md:px-8 py-2.5 md:py-3 rounded-xl md:rounded-2xl font-black text-[10px] md:text-xs uppercase tracking-widest shadow-lg shadow-brand-accent/20 hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-50 disabled:grayscale disabled:hover:translate-y-0"
+                        className="flex items-center gap-2 bg-primary text-primary-foreground px-6 md:px-8 py-2.5 md:py-3 rounded-xl md:rounded-2xl font-black text-[10px] md:text-xs uppercase tracking-widest shadow-lg hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-50 disabled:grayscale disabled:hover:translate-y-0"
                     >
                         {isSaving && <Clock className="animate-spin" size={14} />}
                         {isNew ? 'Create Task' : 'Save Changes'}

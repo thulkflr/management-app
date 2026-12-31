@@ -24,7 +24,7 @@ const StarRating = ({ value, onChange }) => (
     <div className="flex items-center gap-1.5 bg-background p-3 rounded-2xl border border-card-border">
         {[1, 2, 3, 4, 5].map(num => (
             <button key={num} type="button" onClick={() => onChange(num)}
-                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${value >= num ? 'bg-brand-accent/20 text-brand-accent scale-110' : 'text-foreground/20 hover:text-brand-accent/60'}`}>
+                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${value >= num ? 'bg-brand-accent/20 text-brand-accent scale-110' : 'text-text-subtle hover:text-brand-accent'}`}>
                 <Star size={18} fill={value >= num ? 'currentColor' : 'none'} />
             </button>
         ))}
@@ -35,27 +35,27 @@ const IdeaFormFields = ({ formData, setFormData }) => (
     <>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Title</label>
+                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Title</label>
                 <input required type="text" placeholder="e.g. Neon Night Portraits"
                     value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
                     className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none transition text-sm font-bold" />
             </div>
             <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Contributed By</label>
+                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Contributed By</label>
                 <input type="text" placeholder="Your name"
                     value={formData.createdBy} onChange={e => setFormData(p => ({ ...p, createdBy: e.target.value }))}
                     className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none transition text-sm font-bold" />
             </div>
         </div>
         <div className="space-y-1.5">
-            <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Concept</label>
+            <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Concept</label>
             <textarea placeholder="Lighting setup, mood, visual references..."
                 value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
                 className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none transition h-28 resize-none text-sm font-bold" />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Category</label>
+                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Category</label>
                 <Dropdown
                     value={formData.category}
                     onChange={value => setFormData(p => ({ ...p, category: value }))}
@@ -64,13 +64,13 @@ const IdeaFormFields = ({ formData, setFormData }) => (
                 />
             </div>
             <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Tags</label>
+                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Tags</label>
                 <input type="text" placeholder="night, low-light, color..."
                     value={formData.tags} onChange={e => setFormData(p => ({ ...p, tags: e.target.value }))}
                     className="block w-full rounded-2xl border border-card-border p-4 bg-background focus:ring-2 focus:ring-brand-accent outline-none transition text-sm font-bold" />
             </div>
             <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">Potential (1–5)</label>
+                <label className="text-[10px] font-black text-text-subtle uppercase tracking-widest">Potential (1–5)</label>
                 <StarRating value={formData.rating} onChange={v => setFormData(p => ({ ...p, rating: v }))} />
             </div>
         </div>
@@ -158,13 +158,13 @@ export default function Ideas() {
                             </span>
                             Creative <span className="text-brand-accent italic">Ideas</span>
                         </h1>
-                        <p className="text-[10px] font-black text-foreground/30 uppercase tracking-widest mt-1 ml-12">
+                        <p className="text-[10px] font-black text-text-subtle uppercase tracking-widest mt-1 ml-12">
                             {(data.ideas || []).length} concept{(data.ideas || []).length !== 1 ? 's' : ''} cataloged
                         </p>
                     </div>
                     <button
                         onClick={() => { setShowForm(s => !s); setFormData(INITIAL_FORM_DATA); setModalConfig({ isOpen: false, type: null, data: null }); }}
-                        className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand-accent text-background px-6 py-3 rounded-2xl font-black text-sm shadow-lg shadow-brand-accent/20 hover:scale-[1.02] active:scale-95 transition-all"
+                        className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-2xl font-black text-sm shadow-lg hover:scale-[1.02] active:scale-95 transition-all"
                     >
                         {showForm ? <X size={16} /> : <Plus size={16} />}
                         {showForm ? 'Cancel' : 'New Idea'}
@@ -177,7 +177,7 @@ export default function Ideas() {
                         <h2 className="text-base font-black text-foreground uppercase tracking-widest">New Idea</h2>
                         <IdeaFormFields formData={formData} setFormData={setFormData} />
                         <button disabled={isSaving} type="submit"
-                            className="bg-foreground text-background p-4 rounded-2xl w-full font-black text-sm shadow-xl hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
+                            className="bg-primary text-primary-foreground p-4 rounded-2xl w-full font-black text-sm shadow-xl hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
                             {isSaving && <Loader size={16} />}
                             {isSaving ? 'Saving...' : 'Save Idea'}
                         </button>
@@ -191,8 +191,8 @@ export default function Ideas() {
                             <button key={cat} onClick={() => setActiveCategory(cat)}
                                 className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border ${
                                     activeCategory === cat
-                                        ? 'bg-brand-accent text-background border-brand-accent shadow-lg shadow-brand-accent/20'
-                                        : 'border-card-border text-foreground/40 hover:border-brand-accent/30 hover:text-foreground/70'
+                                        ? 'bg-primary text-primary-foreground border-primary shadow-lg'
+                                        : 'border-card-border text-text-subtle hover:border-brand-accent/30 hover:text-foreground'
                                 }`}>
                                 {cat}
                             </button>
@@ -203,13 +203,13 @@ export default function Ideas() {
                 {/* Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     {filtered.length === 0 ? (
-                        <div className="col-span-full py-28 bg-card-bg rounded-3xl border border-dashed border-card-border text-center text-foreground/30">
+                        <div className="col-span-full py-28 bg-card-bg rounded-3xl border border-dashed border-card-border text-center text-text-subtle">
                             <Lightbulb size={40} className="mx-auto mb-3 opacity-20" />
                             <p className="font-black uppercase tracking-widest text-sm">No ideas yet</p>
                             <p className="text-xs mt-1 font-medium">Start capturing your creative vision.</p>
                         </div>
                     ) : filtered.map(idea => (
-                        <div key={idea.id} className="bg-card-bg rounded-3xl border border-card-border hover:border-brand-accent/25 hover:shadow-xl hover:shadow-brand-accent/5 transition-all duration-300 overflow-hidden group relative flex flex-col">
+                        <div key={idea.id} className="bg-card-bg rounded-3xl border border-card-border hover:border-brand-accent/25 hover:shadow-xl hover: transition-all duration-300 overflow-hidden group relative flex flex-col">
                             <div className="absolute top-0 right-0 w-20 h-20 bg-brand-accent/4 rounded-bl-full pointer-events-none group-hover:scale-150 transition-transform duration-700" />
 
                             <div className="p-5 flex flex-col flex-1 space-y-4">
@@ -218,7 +218,7 @@ export default function Ideas() {
                                     <span className="px-2.5 py-1 bg-brand-accent/8 text-brand-accent text-[9px] font-black uppercase tracking-widest rounded-lg border border-brand-accent/15 italic">
                                         {idea.category}
                                     </span>
-                                    <div className="flex items-center gap-0.5 text-brand-accent/50">
+                                    <div className="flex items-center gap-0.5 text-brand-accent">
                                         {[...Array(5)].map((_, i) => (
                                             <Star key={i} size={11} fill={i < Number(idea.rating) ? 'currentColor' : 'none'} strokeWidth={1.5} />
                                         ))}
@@ -232,7 +232,7 @@ export default function Ideas() {
 
                                 {/* Description */}
                                 {idea.description && (
-                                    <p className="text-xs text-foreground/45 leading-relaxed font-medium line-clamp-2 italic">
+                                    <p className="text-xs text-text-subtle leading-relaxed font-medium line-clamp-2 italic">
                                         &quot;{idea.description}&quot;
                                     </p>
                                 )}
@@ -241,8 +241,8 @@ export default function Ideas() {
                                 {idea.tags && (
                                     <div className="flex flex-wrap gap-1.5">
                                         {String(idea.tags).split(',').filter(t => t.trim()).map((tag, idx) => (
-                                            <span key={idx} className="flex items-center gap-1 px-2 py-0.5 bg-foreground/4 text-foreground/35 text-[9px] font-black uppercase tracking-widest rounded-lg border border-card-border">
-                                                <Tag size={8} className="text-brand-accent/30" />
+                                            <span key={idx} className="flex items-center gap-1 px-2 py-0.5 bg-foreground/4 text-text-subtle text-[9px] font-black uppercase tracking-widest rounded-lg border border-card-border">
+                                                <Tag size={8} className="text-brand-accent" />
                                                 {tag.trim()}
                                             </span>
                                         ))}
@@ -255,7 +255,7 @@ export default function Ideas() {
                                         <div className="w-6 h-6 rounded-lg bg-brand-accent/10 border border-brand-accent/20 flex items-center justify-center text-brand-accent font-black text-[10px]">
                                             {idea.createdBy?.charAt(0)?.toUpperCase() || <User size={10} />}
                                         </div>
-                                        <span className="text-[9px] font-black text-foreground/30 uppercase tracking-widest">
+                                        <span className="text-[9px] font-black text-text-subtle uppercase tracking-widest">
                                             {idea.createdBy || 'Anonymous'}
                                         </span>
                                     </div>
@@ -283,7 +283,7 @@ export default function Ideas() {
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <IdeaFormFields formData={formData} setFormData={setFormData} />
                         <button disabled={isSaving} type="submit"
-                            className="bg-brand-accent text-background p-4 rounded-2xl w-full font-black shadow-lg hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
+                            className="bg-primary text-primary-foreground p-4 rounded-2xl w-full font-black shadow-lg hover:opacity-90 transition active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2">
                             {isSaving && <Loader size={16} />}
                             {isSaving ? 'Updating...' : 'Update Idea'}
                         </button>
@@ -310,14 +310,14 @@ export default function Ideas() {
                             </div>
 
                             {idea.description && (
-                                <p className="text-sm text-foreground/60 leading-relaxed italic bg-foreground/3 p-4 rounded-2xl border border-card-border">
+                                <p className="text-sm text-text-muted leading-relaxed italic bg-foreground/3 p-4 rounded-2xl border border-card-border">
                                     &quot;{idea.description}&quot;
                                 </p>
                             )}
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="bg-foreground/3 p-4 rounded-2xl border border-card-border">
-                                    <p className="text-[9px] font-black text-foreground/30 uppercase tracking-widest mb-2">Creator</p>
+                                    <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest mb-2">Creator</p>
                                     <div className="flex items-center gap-2">
                                         <div className="w-8 h-8 rounded-xl bg-brand-accent/10 border border-brand-accent/20 flex items-center justify-center text-brand-accent font-black text-sm">
                                             {idea.createdBy?.charAt(0)?.toUpperCase() || '?'}
@@ -327,10 +327,10 @@ export default function Ideas() {
                                 </div>
                                 {idea.tags && (
                                     <div className="bg-foreground/3 p-4 rounded-2xl border border-card-border">
-                                        <p className="text-[9px] font-black text-foreground/30 uppercase tracking-widest mb-2">Keywords</p>
+                                        <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest mb-2">Keywords</p>
                                         <div className="flex flex-wrap gap-1">
                                             {String(idea.tags).split(',').filter(t => t.trim()).map((tag, idx) => (
-                                                <span key={idx} className="px-2 py-0.5 bg-background border border-card-border rounded-lg text-foreground/50 text-[10px] font-bold">
+                                                <span key={idx} className="px-2 py-0.5 bg-background border border-card-border rounded-lg text-text-subtle text-[10px] font-bold">
                                                     #{tag.trim()}
                                                 </span>
                                             ))}

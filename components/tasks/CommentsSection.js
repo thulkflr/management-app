@@ -68,7 +68,7 @@ export default function CommentsSection({ taskId }) {
                     <button 
                         type="submit"
                         disabled={isSubmitting || !newComment.trim()}
-                        className="absolute right-2 top-2 p-1.5 bg-brand-accent text-background rounded-lg shadow-md hover:scale-110 active:scale-90 transition-all disabled:opacity-50 disabled:grayscale disabled:scale-100"
+                        className="absolute right-2 top-2 p-1.5 bg-primary text-primary-foreground rounded-lg shadow-md hover:scale-110 active:scale-90 transition-all disabled:opacity-50 disabled:grayscale disabled:scale-100"
                     >
                         <Send size={16} />
                     </button>
@@ -98,7 +98,7 @@ export default function CommentsSection({ taskId }) {
                                         </span>
                                     </div>
                                     <div className="bg-accent-slate/50 border border-card-border p-4 rounded-2xl rounded-tl-none shadow-sm">
-                                        <p className="text-sm text-foreground/90 leading-relaxed font-medium">
+                                        <p className="text-sm text-foreground leading-relaxed font-medium">
                                             {comment.content}
                                         </p>
                                     </div>

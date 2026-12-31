@@ -101,7 +101,7 @@ export default function ColumnSettingsModal({ onClose }) {
         <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center p-0 sm:p-6">
             {/* Backdrop */}
             <div
-                className="absolute inset-0 bg-black/72 backdrop-blur-xl animate-in fade-in duration-200"
+                className="absolute inset-0 bg-overlay animate-in fade-in duration-200"
                 onClick={onClose}
             />
 
@@ -129,20 +129,20 @@ export default function ColumnSettingsModal({ onClose }) {
                             <h2 className="text-base font-black text-foreground uppercase tracking-wider leading-none">
                                 Workflow <span className="text-brand-accent italic">Engine</span>
                             </h2>
-                            <p className="text-[9px] font-black text-foreground/30 uppercase tracking-widest mt-1">
+                            <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest mt-1">
                                 Structure your production pipeline
                             </p>
                         </div>
                     </div>
                     <button onClick={onClose}
-                        className="w-9 h-9 rounded-2xl flex items-center justify-center text-foreground/45 hover:text-foreground hover:bg-foreground/8 border border-foreground/8 hover:border-foreground/15 transition-all active:scale-90">
+                        className="w-9 h-9 rounded-2xl flex items-center justify-center text-text-subtle hover:text-foreground hover:bg-foreground/8 border border-foreground/8 hover:border-foreground/15 transition-all active:scale-90">
                         <X size={18} />
                     </button>
                 </div>
 
                 {/* Stages list */}
                 <div className="relative z-10 flex-1 overflow-y-auto px-4 sm:px-6 py-5 custom-scrollbar space-y-2">
-                    <p className="text-[9px] font-black text-foreground/25 uppercase tracking-widest px-1 mb-3">
+                    <p className="text-[9px] font-black text-text-subtle uppercase tracking-widest px-1 mb-3">
                         {localColumns.length} Stage{localColumns.length !== 1 ? 's' : ''} — drag to reorder
                     </p>
 
@@ -158,13 +158,13 @@ export default function ColumnSettingsModal({ onClose }) {
                                                     {...provided.draggableProps}
                                                     className={`flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 rounded-2xl border transition-all ${
                                                         snapshot.isDragging
-                                                            ? 'bg-brand-accent/8 border-brand-accent/35 shadow-xl shadow-brand-accent/10 scale-[1.01]'
+                                                            ? 'bg-brand-accent/8 border-brand-accent/35 shadow-xl scale-[1.01]'
                                                             : 'bg-foreground/[0.035] border-foreground/10 hover:border-brand-accent/25 hover:bg-foreground/[0.055]'
                                                     }`}
                                                 >
                                                     {/* Drag handle */}
                                                     <div {...provided.dragHandleProps}
-                                                        className="text-foreground/20 hover:text-brand-accent/60 transition-colors cursor-grab active:cursor-grabbing touch-none flex-shrink-0">
+                                                        className="text-text-subtle hover:text-brand-accent transition-colors cursor-grab active:cursor-grabbing touch-none flex-shrink-0">
                                                         <GripVertical size={16} />
                                                     </div>
 
@@ -172,7 +172,7 @@ export default function ColumnSettingsModal({ onClose }) {
                                                     <div className="relative flex-shrink-0" ref={activeColorPicker === col.id ? pickerRef : null}>
                                                         <button
                                                             onClick={() => setActiveColorPicker(activeColorPicker === col.id ? null : col.id)}
-                                                            className={`w-8 h-8 rounded-xl ${col.color} flex items-center justify-center text-foreground/80 hover:ring-2 hover:ring-brand-accent/40 transition-all active:scale-90`}
+                                                            className={`w-8 h-8 rounded-xl ${col.color} flex items-center justify-center text-foreground hover:ring-2 hover:ring-brand-accent/40 transition-all active:scale-90`}
                                                             aria-label="Change color"
                                                         >
                                                             <Palette size={13} />
@@ -180,7 +180,7 @@ export default function ColumnSettingsModal({ onClose }) {
 
                                                         {activeColorPicker === col.id && (
                                                             <div className="absolute left-0 top-full mt-2 z-[130] bg-card-bg/95 backdrop-blur-xl border border-foreground/10 rounded-2xl shadow-2xl shadow-black/40 p-3 w-52 animate-in fade-in zoom-in-95 slide-in-from-top-1 duration-150">
-                                                                <p className="text-[8px] font-black text-foreground/30 uppercase tracking-widest mb-2 px-1">Pick a color</p>
+                                                                <p className="text-[8px] font-black text-text-subtle uppercase tracking-widest mb-2 px-1">Pick a color</p>
                                                                 <div className="grid grid-cols-3 gap-1.5">
                                                                     {PRESET_COLORS.map(pc => (
                                                                         <button key={pc.value}
@@ -191,7 +191,7 @@ export default function ColumnSettingsModal({ onClose }) {
                                                                                     : 'border-transparent hover:bg-foreground/5'
                                                                             }`}>
                                                                             <ColorDot value={pc.value} />
-                                                                            <span className="text-[9px] font-black text-foreground/60 truncate">{pc.label}</span>
+                                                                            <span className="text-[9px] font-black text-text-muted truncate">{pc.label}</span>
                                                                             {col.color === pc.value && <Check size={9} className="text-brand-accent ml-auto flex-shrink-0" />}
                                                                         </button>
                                                                     ))}
@@ -207,19 +207,19 @@ export default function ColumnSettingsModal({ onClose }) {
                                                         onChange={e => handleUpdateLabel(col.id, e.target.value)}
                                                         onBlur={e => saveLabel(col.id, e.target.value)}
                                                         onKeyDown={e => e.key === 'Enter' && e.target.blur()}
-                                                        className="flex-1 min-w-0 bg-transparent border-none outline-none text-sm font-black text-foreground placeholder:text-foreground/20 focus:ring-0 p-0"
+                                                        className="flex-1 min-w-0 bg-transparent border-none outline-none text-sm font-black text-foreground placeholder:text-text-subtle focus:ring-0 p-0"
                                                         placeholder="Untitled Stage"
                                                     />
 
                                                     {/* Index badge */}
-                                                    <span className="text-[9px] font-black text-foreground/20 w-5 text-center flex-shrink-0">
+                                                    <span className="text-[9px] font-black text-text-subtle w-5 text-center flex-shrink-0">
                                                         {index + 1}
                                                     </span>
 
                                                     {/* Delete */}
                                                     <button
                                                         onClick={() => handleDelete(col.id)}
-                                                        className="w-7 h-7 rounded-lg flex items-center justify-center text-foreground/20 hover:text-red-400 hover:bg-red-400/10 transition-all active:scale-90 flex-shrink-0">
+                                                        className="w-7 h-7 rounded-lg flex items-center justify-center text-text-subtle hover:text-danger hover:bg-danger/10 transition-all active:scale-90 flex-shrink-0">
                                                         <Trash2 size={14} />
                                                     </button>
                                                 </div>
@@ -238,7 +238,7 @@ export default function ColumnSettingsModal({ onClose }) {
                     {/* Add input row */}
                     <div className="flex gap-2">
                         <div className="relative flex-1">
-                            <Plus size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/25 pointer-events-none" />
+                            <Plus size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none" />
                             <input
                                 ref={addInputRef}
                                 type="text"
@@ -246,13 +246,13 @@ export default function ColumnSettingsModal({ onClose }) {
                                 value={newColumnName}
                                 onChange={e => setNewColumnName(e.target.value)}
                                 onKeyDown={e => e.key === 'Enter' && handleAddColumn()}
-                                className="w-full pl-9 pr-3 py-3 rounded-2xl border border-foreground/10 bg-background/70 focus:ring-2 focus:ring-brand-accent/20 focus:border-brand-accent/50 outline-none text-sm font-bold transition placeholder:text-foreground/25"
+                                className="w-full pl-9 pr-3 py-3 rounded-2xl border border-foreground/10 bg-background/70 focus:ring-2 focus:ring-brand-accent/20 focus:border-brand-accent/50 outline-none text-sm font-bold transition placeholder:text-text-subtle"
                             />
                         </div>
                         <button
                             onClick={handleAddColumn}
                             disabled={isSaving || !newColumnName.trim()}
-                            className="px-5 py-3 rounded-2xl bg-gradient-to-br from-brand-accent-bright to-brand-accent text-background font-black text-xs uppercase tracking-wider shadow-lg shadow-brand-accent/20 hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-40 disabled:hover:translate-y-0 flex items-center gap-1.5 flex-shrink-0"
+                            className="px-5 py-3 rounded-2xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider shadow-lg hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-40 disabled:hover:translate-y-0 flex items-center gap-1.5 flex-shrink-0"
                         >
                             {isSaving ? <Loader size={14} /> : <Plus size={14} />}
                             Add
@@ -261,8 +261,8 @@ export default function ColumnSettingsModal({ onClose }) {
 
                     {/* Footer row */}
                     <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-foreground/25">
-                            <Check size={11} className="text-brand-accent/50" />
+                        <div className="flex items-center gap-1.5 text-text-subtle">
+                            <Check size={11} className="text-brand-accent" />
                             <span className="text-[9px] font-black uppercase tracking-widest">Pipeline sync active</span>
                         </div>
                         <button

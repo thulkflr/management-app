@@ -34,13 +34,13 @@ export default function TaskChecklist({ items = [], onChange }) {
 
             <div className="space-y-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
                 {items.length === 0 ? (
-                    <p className="text-xs text-text-muted/50 italic py-2 px-1">No gear added yet...</p>
+                    <p className="text-xs text-text-subtle italic py-2 px-1">No gear added yet...</p>
                 ) : (
                     items.map((item) => (
                         <div 
                             key={item.id} 
                             className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
-                                item.checked ? 'bg-emerald-500/5 border-emerald-500/10' : 'bg-background border-card-border hover:border-brand-accent/30'
+                                item.checked ? 'bg-success/5 border-success/10' : 'bg-background border-card-border hover:border-brand-accent/30'
                             }`}
                         >
                             <div 
@@ -48,9 +48,9 @@ export default function TaskChecklist({ items = [], onChange }) {
                                 onClick={() => toggleItem(item.id)}
                             >
                                 {item.checked ? (
-                                    <CheckCircle2 size={18} className="text-emerald-500" />
+                                    <CheckCircle2 size={18} className="text-success" />
                                 ) : (
-                                    <Circle size={18} className="text-text-muted/30" />
+                                    <Circle size={18} className="text-text-subtle" />
                                 )}
                                 <span className={`text-sm font-bold ${item.checked ? 'line-through text-text-muted' : 'text-foreground'}`}>
                                     {item.text}
@@ -58,7 +58,7 @@ export default function TaskChecklist({ items = [], onChange }) {
                             </div>
                             <button 
                                 onClick={() => deleteItem(item.id)}
-                                className="p-1.5 text-text-muted hover:text-red-500 transition-colors"
+                                className="p-1.5 text-text-muted hover:text-danger transition-colors"
                             >
                                 <Trash2 size={14} />
                             </button>
@@ -77,7 +77,7 @@ export default function TaskChecklist({ items = [], onChange }) {
                 />
                 <button 
                     type="submit"
-                    className="p-2.5 bg-brand-accent text-background rounded-xl hover:scale-[1.05] active:scale-95 transition-all shadow-lg shadow-brand-accent/20"
+                    className="p-2.5 bg-primary text-primary-foreground rounded-xl hover:scale-[1.05] active:scale-95 transition-all shadow-lg"
                 >
                     <Plus size={18} />
                 </button>

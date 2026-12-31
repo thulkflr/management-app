@@ -77,7 +77,7 @@ export default function TaskAttachments({ attachments = [], onChange }) {
                         </div>
                         <button 
                             onClick={() => removeAttachment(file.id)}
-                            className="absolute top-2 right-2 p-1 text-text-muted hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
+                            className="absolute top-2 right-2 p-1 text-text-muted hover:text-danger opacity-0 group-hover:opacity-100 transition-all"
                         >
                             <X size={14} />
                         </button>

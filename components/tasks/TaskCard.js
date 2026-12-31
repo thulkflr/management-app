@@ -43,7 +43,7 @@ export default function TaskCard({ task, onClick }) {
                     <div className="w-6 h-6 rounded-lg bg-brand-accent/10 flex items-center justify-center text-brand-accent border border-brand-accent/20 shadow-inner overflow-hidden">
                         <User size={12} />
                     </div>
-                    <span className="text-[10px] font-black text-foreground/80 truncate max-w-[80px] uppercase tracking-tighter">
+                    <span className="text-[10px] font-black text-foreground truncate max-w-[80px] uppercase tracking-tighter">
                         {task.assignee || 'Unassigned'}
                     </span>
                 </div>

@@ -16,7 +16,7 @@ function LoginContent() {
 
     return (
         <div className="min-h-screen bg-background flex items-center justify-center p-6 relative overflow-hidden">
-            <ThemeToggle variant="content" className="absolute top-5 right-5 z-20" />
+            <ThemeToggle className="absolute! top-5 right-5 z-20" />
             {/* Background Effects */}
             <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-brand-accent/5 blur-[120px] rounded-full" />
             <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-brand-accent/5 blur-[120px] rounded-full" />
@@ -47,10 +47,10 @@ function LoginContent() {
 
                     {/* Error Handling */}
                     {isUnauthorized && (
-                        <div className="mb-8 p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-start gap-3 animate-in slide-in-from-top-2">
-                            <AlertCircle className="text-red-500 shrink-0 mt-0.5" size={18} />
+                        <div className="mb-8 p-4 bg-danger/10 border border-danger/20 rounded-2xl flex items-start gap-3 animate-in slide-in-from-top-2">
+                            <AlertCircle className="text-danger shrink-0 mt-0.5" size={18} />
                             <div>
-                                <h4 className="text-red-500 text-xs font-black uppercase tracking-widest mb-1">Access Denied</h4>
+                                <h4 className="text-danger text-xs font-black uppercase tracking-widest mb-1">Access Denied</h4>
                                 <p className="text-text-muted text-[10px] leading-relaxed">
                                     Your email is not on the authorized list. Please contact the administrator.
                                 </p>
@@ -70,14 +70,14 @@ function LoginContent() {
 
                         <div className="flex items-center justify-center gap-2 pt-4">
                             <ShieldCheck size={14} className="text-brand-accent opacity-50" />
-                            <span className="text-[9px] text-text-muted/70 font-black uppercase tracking-widest leading-none">
+                            <span className="text-[9px] text-text-subtle font-black uppercase tracking-widest leading-none">
                                 Enterprise Secure Access
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <p className="mt-8 text-center text-text-muted/50 text-[9px] font-black uppercase tracking-[0.3em]">
+                <p className="mt-8 text-center text-text-subtle text-[9px] font-black uppercase tracking-[0.3em]">
                     © 2026 CAPRICE MEDIA PRODUCTION
                 </p>
             </div>

@@ -20,10 +20,10 @@ export const TASK_TYPES = [
 ];
 
 export const TASK_PRIORITIES = {
-    URGENT: { id: 'urgent', label: 'Urgent', color: 'text-red-600', bg: 'bg-red-50' },
-    HIGH: { id: 'high', label: 'High', color: 'text-orange-600', bg: 'bg-orange-50' },
-    MEDIUM: { id: 'medium', label: 'Medium', color: 'text-blue-600', bg: 'bg-blue-50' },
-    LOW: { id: 'low', label: 'Low', color: 'text-slate-600', bg: 'bg-slate-100' },
+    URGENT: { id: 'urgent', label: 'Urgent', color: 'text-danger', bg: 'bg-danger/12' },
+    HIGH: { id: 'high', label: 'High', color: 'text-warning', bg: 'bg-warning/12' },
+    MEDIUM: { id: 'medium', label: 'Medium', color: 'text-info', bg: 'bg-info/12' },
+    LOW: { id: 'low', label: 'Low', color: 'text-text-muted', bg: 'bg-foreground/8' },
 };
 
 export const COLUMNS = [

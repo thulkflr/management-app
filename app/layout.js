@@ -1,9 +1,20 @@
 // app/layout.js
 import Script from 'next/script';
+import { Geist, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { AuthProvider } from '@/context/SessionProvider';
 import { ThemeProvider } from '@/context/ThemeContext';
 import MainLayout from '@/components/layout/MainLayout';
 import './globals.css';
+
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
+
+// Geist has no Arabic glyphs; project titles and names often need them.
+const arabic = IBM_Plex_Sans_Arabic({
+    subsets: ['arabic'],
+    weight: ['400', '500', '600'],
+    variable: '--font-arabic',
+    preload: false,
+});
 
 export const metadata = {
     title: 'Caprice MGMT - Production Studio',
@@ -19,7 +30,7 @@ export const viewport = {
 };
 
 // Applies the saved/system theme to <html> before first paint so there is
-// no flash of the wrong theme. Mirrors the fallback logic in ThemeContext.
+// no flash of the wrong theme. ThemeContext reads the attribute it sets.
 const noFlashThemeScript = `
 (function () {
     try {
@@ -34,7 +45,7 @@ const noFlashThemeScript = `
 
 export default function RootLayout({ children }) {
     return (
-        <html lang="en" suppressHydrationWarning>
+        <html lang="en" className={`${geist.variable} ${arabic.variable}`} suppressHydrationWarning>
             <body suppressHydrationWarning>
                 <Script
                     id="theme-init"
